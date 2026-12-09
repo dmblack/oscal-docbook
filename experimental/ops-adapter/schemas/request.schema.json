@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oscalops:oscal-docbook:request:1",
+  "title": "Trusted prepared OSCAL composition request, version 1",
+  "description": "A structural interchange contract. Validating it does not authenticate facts or establish canonical OSCAL validity.",
+  "type": "object",
+  "required": ["version", "publication", "title"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": "1" },
+    "title": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "publication": { "$ref": "urn:oscalops:oscal-docbook:prepared:1" }
+  }
+}

@@ -1,0 +1,3 @@
+# @description Keep authored text stable across checkouts while retaining every upstream byte unchanged.
+* text=auto eol=lf
+vendor/** -text

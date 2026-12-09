@@ -1,0 +1,40 @@
+{
+  "name": "@oscalops/oscal-docbook",
+  "version": "0.1.4",
+  "private": true,
+  "description": "Prepare OSCAL source from explicit trusted facts and compose source-bound DocBook without an application or PDF renderer.",
+  "type": "module",
+  "types": "./types/index.d.ts",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.mjs",
+      "require": "./src/index.mjs"
+    },
+    "./schemas/*": "./schemas/*"
+  },
+  "bin": {
+    "oscal-docbook": "./src/cli.mjs"
+  },
+  "files": [
+    "src",
+    "types",
+    "schemas",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit -p test/tsconfig.json"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.8.0"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "typescript": "5.9.3"
+  },
+  "license": "MIT"
+}

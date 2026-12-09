@@ -1,0 +1,9 @@
+# @description Keep installations and generated evidence separate from maintained sources and source locks.
+node_modules/
+generated/
+coverage/
+.tmp/
+*.log
+*.tgz
+.env
+.env.*

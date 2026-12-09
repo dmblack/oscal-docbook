@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oscalops:oscal-docbook:result:1",
+  "title": "Source-bound DocBook composition result, version 1",
+  "type": "object",
+  "required": [
+    "version",
+    "adapterVersion",
+    "compositionProfile",
+    "document",
+    "sourceMap",
+    "accounting",
+    "parts",
+    "warnings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": "1" },
+    "adapterVersion": { "type": "string" },
+    "compositionProfile": { "type": "string" },
+    "document": { "type": "string", "minLength": 1 },
+    "sourceMap": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "bindingId", "fieldId", "schemaPath", "kind", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "bindingId": { "type": "string" },
+          "fieldId": { "type": "string" },
+          "schemaPath": { "type": "string" },
+          "kind": { "enum": ["scalar", "object", "array-item", "empty-array"] },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "accounting": {
+      "type": "object",
+      "required": ["sourceOccurrences", "occurrences"],
+      "properties": {
+        "sourceOccurrences": { "type": "integer", "minimum": 0 },
+        "occurrences": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              { "$ref": "urn:oscalops:oscal-docbook:prepared:1#/$defs/occurrence" },
+              {
+                "type": "object",
+                "required": ["placement", "reason"],
+                "properties": {
+                  "placement": { "enum": ["body", "annex", "suppressed"] },
+                  "reason": { "type": "string" }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "parts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["orientation"],
+        "additionalProperties": false,
+        "properties": { "orientation": { "enum": ["portrait", "landscape"] } }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

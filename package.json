@@ -1,0 +1,21 @@
+{
+  "name": "oscal-docbook",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Experimental foundations for reproducible, content-preserving OSCAL JSON to DocBook transpilation.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "resources:generate": "node scripts/generate-resources.mjs",
+    "resources:verify": "node scripts/verify-reproducibility.mjs",
+    "test:prototype": "npm test --prefix experimental/ops-adapter",
+    "typecheck:prototype": "npm run typecheck --prefix experimental/ops-adapter"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.8.0"
+  },
+  "license": "MIT"
+}

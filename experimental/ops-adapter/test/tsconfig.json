@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "strict": true, "noEmit": true, "target": "ES2023", "module": "NodeNext", "moduleResolution": "NodeNext", "skipLibCheck": true },
+  "include": ["portable-consumer.ts"]
+}

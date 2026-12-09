@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oscalops:oscal-docbook:prepared:1",
+  "title": "Trusted prepared OSCAL snapshot, version 1",
+  "description": "Describes the required portable projection of an existing prepared snapshot. Extra formal descriptors, policy facts and report provenance are retained. It does not authenticate hashes or canonical OSCAL constraints.",
+  "type": "object",
+  "required": [
+    "version",
+    "selector",
+    "profile",
+    "documentType",
+    "source",
+    "schemaManifest",
+    "policy",
+    "report",
+    "occurrences",
+    "intermediateXml"
+  ],
+  "properties": {
+    "version": { "const": "1" },
+    "selector": {
+      "type": "object",
+      "required": ["releaseTag", "schemaName"],
+      "properties": { "releaseTag": { "type": "string" }, "schemaName": { "type": "string" } }
+    },
+    "profile": {
+      "type": "object",
+      "required": ["id", "labelPresentation"],
+      "properties": {
+        "id": { "type": "string" },
+        "labelPresentation": { "enum": ["full", "context-collapsed-v1"] }
+      }
+    },
+    "documentType": { "type": "string" },
+    "source": {
+      "type": "object",
+      "required": ["document", "jsonText", "sha256", "inputSha256"],
+      "properties": {
+        "document": { "type": "object" },
+        "jsonText": { "type": "string" },
+        "sha256": { "$ref": "#/$defs/digest" },
+        "inputSha256": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "schemaManifest": {
+      "type": "object",
+      "required": ["xmlText", "sha256", "rootJsonKey", "rootElementName", "fields"],
+      "properties": {
+        "xmlText": { "type": "string" },
+        "sha256": { "$ref": "#/$defs/digest" },
+        "rootJsonKey": { "type": "string" },
+        "rootElementName": { "type": "string" },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["layer", "xmlText", "sha256", "description"],
+      "properties": {
+        "layer": { "enum": ["lossless", "recommended", "user"] },
+        "xmlText": { "type": "string" },
+        "sha256": { "$ref": "#/$defs/digest" },
+        "description": {
+          "type": "object",
+          "required": ["fields", "basePolicy", "recommendedPolicy", "effectivePolicy"],
+          "properties": {
+            "fields": { "type": "array", "items": { "$ref": "#/$defs/fact" } },
+            "basePolicy": { "$ref": "#/$defs/rules" },
+            "recommendedPolicy": { "$ref": "#/$defs/rules" },
+            "effectivePolicy": { "$ref": "#/$defs/rules" }
+          }
+        }
+      }
+    },
+    "report": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["sections"],
+          "properties": {
+            "sections": { "type": "array", "items": { "$ref": "#/$defs/reportSection" } }
+          }
+        }
+      ]
+    },
+    "occurrences": { "type": "array", "items": { "$ref": "#/$defs/occurrence" } },
+    "intermediateXml": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "field": {
+      "type": "object",
+      "required": ["fieldId", "path", "parentPath", "jsonName", "nodeKind", "containerKind"],
+      "properties": {
+        "fieldId": { "type": "string" },
+        "path": { "type": "string" },
+        "parentPath": { "type": ["string", "null"] },
+        "jsonName": { "type": "string" },
+        "xmlName": { "type": ["string", "null"] },
+        "xmlGroupPath": { "type": ["string", "null"] },
+        "nodeKind": { "type": "string" },
+        "containerKind": { "enum": ["scalar", "object", "array", "unknown"] },
+        "itemKind": { "enum": ["scalar", "object", "array", "unknown", null] },
+        "instancePath": { "type": ["string", "null"] },
+        "title": { "type": ["string", "null"] },
+        "itemLabel": { "type": ["string", "null"] },
+        "metaschema": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "properties": {
+                "asType": { "type": ["string", "null"] },
+                "formalName": { "type": ["string", "null"] },
+                "constraints": { "$ref": "#/$defs/constraints" }
+              }
+            }
+          ]
+        },
+        "model": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "properties": { "constraints": { "$ref": "#/$defs/constraints" } }
+            }
+          ]
+        },
+        "recursion": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["targetPath", "targetInstancePath"],
+              "properties": {
+                "targetPath": { "type": "string" },
+                "targetInstancePath": { "type": "string" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "constraints": {
+      "description": "Formal constraint data is retained without executing XPath. Composition supports only direct-child indexes with one unpatterned direct UUID attribute key.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": { "type": "string" },
+          "target": { "type": ["string", "null"] },
+          "keyFields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["target"],
+              "properties": {
+                "target": { "type": ["string", "null"] },
+                "pattern": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "required": ["fieldId"],
+      "properties": {
+        "fieldId": { "type": "string" },
+        "label": { "type": "string" },
+        "itemLabel": { "type": ["string", "null"] },
+        "asType": { "type": ["string", "null"] },
+        "identifierRole": { "type": ["string", "null"] },
+        "targetKind": { "type": ["string", "null"] },
+        "targetPath": { "type": ["string", "null"] },
+        "targetKey": { "type": ["string", "null"] },
+        "displayFields": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["fieldId", "display", "visibility"],
+        "properties": {
+          "fieldId": { "type": "string" },
+          "label": { "type": "string" },
+          "itemLabel": { "type": ["string", "null"] },
+          "order": { "type": ["number", "null"] },
+          "pageOrientation": { "enum": ["portrait", "landscape", null] },
+          "pageBreakBefore": { "enum": ["page", "auto", null] },
+          "recommendationApplied": { "type": "boolean" },
+          "overrideApplied": { "type": "boolean" },
+          "display": {
+            "enum": [
+              "section",
+              "collection",
+              "table",
+              "prose",
+              "reference",
+              "summary-field",
+              "field",
+              "machine-reference",
+              "hidden"
+            ]
+          },
+          "visibility": { "enum": ["visible", "when-populated", "hidden"] }
+        }
+      }
+    },
+    "reportSection": {
+      "type": "object",
+      "required": ["id", "path", "fieldId", "label", "placement", "order"],
+      "properties": {
+        "id": { "type": "string" },
+        "path": { "type": "string" },
+        "fieldId": { "type": "string" },
+        "label": { "type": "string" },
+        "placement": { "enum": ["body", "annex"] },
+        "order": { "type": "number" }
+      }
+    },
+    "occurrence": {
+      "type": "object",
+      "required": ["pointer", "bindingId", "fieldId", "schemaPath", "ancestorFieldIds", "kind"],
+      "properties": {
+        "pointer": { "type": "string" },
+        "bindingId": { "type": "string" },
+        "fieldId": { "type": "string" },
+        "schemaPath": { "type": "string" },
+        "ancestorFieldIds": { "type": "array", "items": { "type": "string" } },
+        "kind": { "enum": ["scalar", "object", "array-item", "empty-array"] }
+      }
+    }
+  }
+}

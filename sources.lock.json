@@ -1,0 +1,51 @@
+{
+  "version": "1",
+  "model": "catalog",
+  "rootJsonKey": "catalog",
+  "oscal": {
+    "repository": "https://github.com/usnistgov/OSCAL",
+    "release": "v1.2.3",
+    "sourceCommit": "e061961c7702afeabffdf5e59894d35e748dade1"
+  },
+  "metaschema": {
+    "root": "vendor/oscal/v1.2.3/oscal_catalog_metaschema_RESOLVED.xml",
+    "namespace": "http://csrc.nist.gov/ns/oscal/metaschema/1.0",
+    "modelVersion": "1.2.3",
+    "upstreamCompiler": {
+      "repository": "https://github.com/usnistgov/metaschema-xslt",
+      "commit": "22387295d646425ff4f281c5cac6ff9a799f5a73"
+    }
+  },
+  "sources": [
+    {
+      "kind": "notice",
+      "path": "vendor/oscal/v1.2.3/LICENSE.md",
+      "url": "https://raw.githubusercontent.com/usnistgov/OSCAL/e061961c7702afeabffdf5e59894d35e748dade1/LICENSE.md",
+      "sha256": "63407ac41abc46911bc9759fc0c19fd0ba7f66c59bb6746e51d85e2f2f3244b1"
+    },
+    {
+      "kind": "metaschema",
+      "path": "vendor/oscal/v1.2.3/oscal_catalog_metaschema_RESOLVED.xml",
+      "url": "https://github.com/usnistgov/OSCAL/releases/download/v1.2.3/oscal_catalog_metaschema_RESOLVED.xml",
+      "sha256": "775f8326e3dac336be17c4f7eefa89661053230fb1e8538364186c927ee062b1"
+    },
+    {
+      "kind": "json-schema",
+      "path": "vendor/oscal/v1.2.3/oscal_catalog_schema.json",
+      "url": "https://github.com/usnistgov/OSCAL/releases/download/v1.2.3/oscal_catalog_schema.json",
+      "sha256": "ab95836e9e8dfeb6fde80007f6cc76fa3192f595d427c751a3f3923c3f474fc2"
+    },
+    {
+      "kind": "metaschema",
+      "path": "vendor/oscal/v1.2.3/oscal_control-common_metaschema_RESOLVED.xml",
+      "url": "https://github.com/usnistgov/OSCAL/releases/download/v1.2.3/oscal_control-common_metaschema_RESOLVED.xml",
+      "sha256": "211517a6f94c9cba6644f2e0956986af0a5d36cf893259b1635b73dd6bd06542"
+    },
+    {
+      "kind": "metaschema",
+      "path": "vendor/oscal/v1.2.3/oscal_metadata_metaschema_RESOLVED.xml",
+      "url": "https://github.com/usnistgov/OSCAL/releases/download/v1.2.3/oscal_metadata_metaschema_RESOLVED.xml",
+      "sha256": "3d41842502a36c95554c281c79d0c2d533e4e956f0409b36cdede7001cec1b22"
+    }
+  ]
+}

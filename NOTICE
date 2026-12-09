@@ -1,0 +1,8 @@
+oscal-docbook project code is distributed under the MIT license in LICENSE.
+
+Files under vendor/oscal/v1.2.3 are unchanged upstream NIST OSCAL material.
+Their original terms and notices are preserved in vendor/oscal/v1.2.3/LICENSE.md.
+The root MIT license does not replace those upstream terms.
+
+experimental/ops-adapter contains code extracted from OSCAL Ops commit 578273f.
+Its provenance and experimental status are documented in its ORIGIN.md.
