@@ -16,3 +16,8 @@ The accompanying README describes this prototype. Statements there about release
 licensing describe its original state; code in this repository is now MIT licensed under the
 [project license](../../LICENSE). Passing its tests establishes its existing behavior rather
 than compliance with the new contract. The root package exposes no legacy adapter export.
+
+The isolated consumer test now derives an exact runtime dependency lock from the retained package
+lock before running offline `npm ci`. This removes its original dependency on cached npm registry
+metadata and makes the check runnable after a fresh CI installation. The adapter algorithms are
+unchanged.

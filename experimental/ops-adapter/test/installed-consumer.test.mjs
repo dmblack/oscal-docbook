@@ -61,27 +61,45 @@ test(
     )
     const consumer = join(root, 'consumer')
     await mkdir(consumer)
+    /** Bind the isolated consumer to the tarball and the package's exact runtime dependency graph. */
+    const consumerPackage = {
+      name: 'independent-docbook-consumer',
+      version: '1.0.0',
+      private: true,
+      type: 'module',
+      dependencies: { [packed.name]: `file:${join(root, packed.filename)}` }
+    }
+    await writeFile(join(consumer, 'package.json'), JSON.stringify(consumerPackage))
+    /** npm ci caches tarballs without registry metadata; retain the lock so this proof needs no packument cache. */
+    const sourceLock = JSON.parse(await readFile(join(packageRoot, 'package-lock.json'), 'utf8'))
+    const runtimePackages = Object.fromEntries(
+      Object.entries(sourceLock.packages).filter(([path, metadata]) => path && !metadata.dev)
+    )
+    const libraryMetadata = { ...sourceLock.packages[''] }
+    delete libraryMetadata.devDependencies
     await writeFile(
-      join(consumer, 'package.json'),
+      join(consumer, 'package-lock.json'),
       JSON.stringify({
-        name: 'independent-docbook-consumer',
-        version: '1.0.0',
-        private: true,
-        type: 'module'
+        name: consumerPackage.name,
+        version: consumerPackage.version,
+        lockfileVersion: 3,
+        requires: true,
+        packages: {
+          '': {
+            name: consumerPackage.name,
+            version: consumerPackage.version,
+            dependencies: consumerPackage.dependencies
+          },
+          ...runtimePackages,
+          [`node_modules/${packed.name}`]: {
+            ...libraryMetadata,
+            resolved: consumerPackage.dependencies[packed.name],
+            integrity: packed.integrity
+          }
+        }
       })
     )
-    npm(
-      [
-        'install',
-        '--ignore-scripts',
-        '--no-audit',
-        '--no-fund',
-        '--omit=dev',
-        '--offline',
-        join(root, packed.filename)
-      ],
-      consumer
-    )
+    npm(['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--omit=dev', '--offline'], consumer)
     /** A caller may supply a captured production-prepared composition request without importing its preparer here. */
     const request = process.env.OSCAL_DOCBOOK_TEST_REQUEST
       ? JSON.parse(await readFile(process.env.OSCAL_DOCBOOK_TEST_REQUEST, 'utf8'))
