@@ -4,22 +4,25 @@
 
 An independent, schema-driven OSCAL JSON → DocBook transpiling library, under development.
 
-The intended contract is simple: accept supported OSCAL JSON content and express that content
-in ordinary DocBook, preserving authored values and structural relationships. Consumers choose
-how to publish it. Sheetfed, PDF generation, typography and application state belong downstream.
+The intended contract is to accept supported OSCAL JSON and produce ordinary DocBook plus a
+complete source-and-binding delivery. Authored values and relationships remain preserved even
+when a declared publication mapping carries nonprinted fields on printed ancestors. Consumers
+choose the mapping and how to publish it. Sheetfed, PDF generation, typography and application
+state belong downstream.
 
 ```mermaid
 %% @description Show the intended content pipeline and independent publishing boundary.
 flowchart LR
   Source[OSCAL JSON] --> Library[oscal-docbook]
   Library --> Document[DocBook XML]
+  Library --> Bindings[Exact source, bindings and accounting]
   Document --> Publisher[Sheetfed or another publisher]
   Publisher --> PDF[PDF or other output]
 ```
 
-**This repository does not yet expose the neutral JSON-to-DocBook API.** Its first milestone
-locks upstream sources and verifies reproducible source-bundle generation. The structure
-compiler and content-preserving DocBook mapping remain to be implemented. Nothing is published
+**This repository does not yet expose the neutral JSON-to-DocBook API.** It provides verified
+sources, a metadata projection and XML/markup primitives. The complete source-binding and
+publication mapping remain to be implemented. Nothing is published
 to npm; `private: true` prevents accidental package publication and does not affect this public
 GitHub repository.
 
@@ -33,6 +36,26 @@ GitHub repository.
   dependency and toolchain identities recorded in a receipt.
 - Two fresh generation processes compared byte for byte under different working directories,
   timezones and locales.
+- Strict JSON reading: duplicate member names, malformed UTF-8, invalid grammar and excessive
+  nesting are rejected with JSON Pointer, line and column; number lexemes are kept exactly.
+- Validation against the unmodified NIST v1.2.3 catalog JSON Schema shipped by the pinned
+  [`oscal-metaschema-typescript`](https://github.com/dmblack/oscal-metaschema-typescript) package,
+  after checking the schema's digest and identifier against that package's provenance.
+- A projection of the package's Metaschema graph into the JSON-facing structure the DocBook mapping
+  needs, cross-checked against the NIST JSON Schema locked here. Known upstream schema gaps such as
+  [usnistgov/OSCAL#2312](https://github.com/usnistgov/OSCAL/issues/2312) are documented, not repaired.
+- Rendering of OSCAL `markup-line` and `markup-multiline` Markdown as DocBook 5.0, following the
+  Metaschema markup specification, with every rule, source and failure listed in the
+  [markup mapping](docs/markup.md). It renders 24,116 of the 24,117 markup values in NIST's SP 800-53
+  rev4 and rev5 catalogs; the exception is an upstream conversion defect, and the result was compared
+  with NIST's XML.
+- A minimal DocBook node model and a deterministic serializer that refuses characters XML 1.0 cannot carry.
+- A [business rules register](docs/business-rules.md) of every recorded decision, after the business
+  rules practice of DEF(AUST)IPS-5630: each rule has its layer, quoted authority and enforcing tests.
+  `npm run rules:render` regenerates the document from [`rules/business-rules.json`](rules/business-rules.json);
+  a test checks the register against the tests, documents and diagnostic codes it names.
+- The vendored DocBook 5.0 RELAX NG and Schematron schemas, byte-identical to two independent
+  distributions (DocBook CDN and Debian `docbook5-xml`).
 - The extracted OSCAL Ops adapter retained under [`experimental/ops-adapter`](experimental/ops-adapter/ORIGIN.md)
   for review and selective reuse. Its tests pass, but its policy-driven, sometimes lossy behavior
   does **not** satisfy the new library contract.
@@ -70,11 +93,16 @@ and writes `model.json` and `receipt.json`. `model.json` retains the upstream de
 ## Design and next milestone
 
 The [contract](docs/contract.md) defines preservation and version identities. The
-[reproducibility notes](docs/reproducibility.md) explain what the current checks prove.
+[editor-binding contract](docs/editor-bindings.md) separates source occurrences, printed regions
+and Metaschema use-sites. Its 9 December 2026 revision addresses the catalog preview review:
+identity-based anchors, separately selectable inserts, explicit carriers for nonprinted fields,
+and schema lookup qualified by exact source and metadata identities. These are acceptance
+requirements; the preview harness and current primitives do not implement the full interface.
+The [reproducibility notes](docs/reproducibility.md) explain what the current checks prove.
 
-Next: compile structural descriptors directly from the pinned definitions, implement one
-documented DocBook mapping, and demonstrate an end-to-end catalog conversion with input
-validation, DocBook validation and complete source-occurrence coverage. Broader model/release
+Next: connect the metadata projection to a named DocBook mapping and binding ledger, then
+demonstrate an end-to-end catalog conversion with input validation, DocBook validation,
+readable composition and complete source-occurrence coverage. Broader model/release
 support follows the same acceptance gates. OSCAL Ops should depend on this library once that
 contract is met.
 

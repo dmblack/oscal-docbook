@@ -1,0 +1,1945 @@
+{
+  "$schema": "./business-rules.schema.json",
+  "title": "oscal-docbook business rules",
+  "version": 3,
+  "date": "2026-12-09",
+  "layers": {
+    "standard": {
+      "title": "Standards",
+      "description": "Rules the governing standards already mandate: NIST OSCAL and Metaschema, DocBook 5.0, XML 1.0 and JSON. This project restates and enforces them; it cannot change them.",
+      "basis": {
+        "kind": "standard",
+        "source": "DEF(AUST)IPS-5630 Edition 2 AL0",
+        "locator": "paragraph 2.22 a",
+        "url": "https://www.defence.gov.au/sites/default/files/2024-12/DEFENCE-AUST-IPS-5630.pdf",
+        "quote": "Default Business Rules provided by the specification that define mandatory requirements of a project.",
+        "verified": "2026-12-09"
+      }
+    },
+    "library": {
+      "title": "Library decisions",
+      "description": "Decisions oscal-docbook makes once for every user of the library: the versioned mapping and its failures.",
+      "basis": {
+        "kind": "standard",
+        "source": "DEF(AUST)IPS-5630 Edition 2 AL0",
+        "locator": "paragraph 2.22 b",
+        "url": "https://www.defence.gov.au/sites/default/files/2024-12/DEFENCE-AUST-IPS-5630.pdf",
+        "quote": "Business Rules that convey the decisions that are global to all actors and communities involved in Defence projects",
+        "verified": "2026-12-09"
+      }
+    },
+    "delegated": {
+      "title": "Delegated decisions",
+      "description": "Decisions this library deliberately leaves to the layer that owns them: the caller preparing the source, the publication profile, the publisher or the consumer. Each records where the decision belongs and what oscal-docbook does not do.",
+      "basis": {
+        "kind": "standard",
+        "source": "DEF(AUST)IPS-5630 Edition 2 AL0",
+        "locator": "paragraph 2.22 c",
+        "url": "https://www.defence.gov.au/sites/default/files/2024-12/DEFENCE-AUST-IPS-5630.pdf",
+        "quote": "The remaining BRDP form the third layer of BR and are for the external communities to complete.",
+        "verified": "2026-12-09"
+      }
+    }
+  },
+  "owners": {
+    "NIST": "NIST OSCAL, its Metaschema definitions and JSON Schemas.",
+    "DocBook": "The DocBook 5.0 schemas and DocBook XSL 1.79.2.",
+    "W3C": "XML 1.0.",
+    "IETF": "JSON (RFC 8259).",
+    "oscal-docbook": "This library.",
+    "caller": "Whoever prepares and supplies the OSCAL source.",
+    "publication profile": "Stylesheet settings and customizations chosen by whoever publishes.",
+    "publisher": "DocBook XSL, FOP, Sheetfed or another formatter.",
+    "consumer": "An application using the output, such as the OSCAL Ops Document Editor.",
+    "marking scheme": "A portable module applying one marking scheme, chosen by the consumer.",
+    "host policy": "The installation's policy that approves marking text."
+  },
+  "rules": [
+    {
+      "id": "scope.layers",
+      "title": "Each concern belongs to the layer that owns it",
+      "statement": "oscal-docbook owns the declared content mapping, source accounting and portable editor bindings. The caller owns full OSCAL validation and assembly choices; the publication profile and publisher own visual layout and resource limits; consumers own persistent identity reconciliation. A named readable content mapping is separate from visual layout.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: oscal-docbook handles only transpilation. Source validation, presentation, layout, resource limits and editing identity belong to the caller, publication profile, publisher or consumer, and the library does not take them on even where it could."
+        },
+        {
+          "kind": "standard",
+          "source": "DEF(AUST)IPS-5630 Edition 2 AL0",
+          "locator": "paragraph 2.14 c",
+          "url": "https://www.defence.gov.au/sites/default/files/2024-12/DEFENCE-AUST-IPS-5630.pdf",
+          "quote": "XML focuses on content, not formatting. Presentation stylesheets apply layout and design (styles, headers, footers, fonts) after authoring.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Responsibilities"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Review the Responsibilities table and binding acceptance gates; production transpilation, composition and publisher checks remain unimplemented."
+      },
+      "docs": "docs/contract.md#responsibilities"
+    },
+    {
+      "id": "source.metaschema-package",
+      "title": "OSCAL facts come only from the pinned metadata package",
+      "statement": "Model structure, datatypes and the NIST JSON Schema come from an exactly pinned release of oscal-metaschema-typescript, never from OSCAL Ops outputs or other derived sources.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Inputs and outputs; AGENTS.md"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/structure.test.mjs",
+            "name": "projects the same JSON shape, datatypes and formal names as the pinned NIST JSON Schema"
+          },
+          {
+            "file": "test/validation.test.mjs",
+            "name": "loads the schema only when its bytes and id match the package provenance"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#inputs-and-outputs"
+    },
+    {
+      "id": "source.structure-projection",
+      "title": "Unsupported JSON-shaping constructs fail projection",
+      "statement": "The projection reads JSON member names, choices, value keys and identifier indexes from the metadata graph and evaluates no other Metapath. A construct that would change the JSON shape but is not interpreted fails.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Authoritative structure"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/structure.test.mjs",
+            "name": "fails explicitly on JSON-shaping constructs it does not interpret"
+          },
+          {
+            "file": "test/structure.test.mjs",
+            "name": "derives identifier anchors and references from unconditional index constraints"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#authoritative-structure"
+    },
+    {
+      "id": "source.json-schema",
+      "title": "Input is validated against the unmodified NIST JSON Schema",
+      "statement": "Input is validated against the NIST JSON Schema shipped in the pinned package, after checking its digest and identifier. Every violation is reported with its JSON Pointer.",
+      "layer": "standard",
+      "owner": "NIST",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "standard",
+          "source": "DEF(AUST)IPS-5630 Edition 2 AL0",
+          "locator": "paragraph 10.17",
+          "url": "https://www.defence.gov.au/sites/default/files/2024-12/DEFENCE-AUST-IPS-5630.pdf",
+          "quote": "XML compliant to the specified schema",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/validation.test.mjs",
+            "name": "accepts a minimal valid catalog"
+          },
+          {
+            "file": "test/validation.test.mjs",
+            "name": "reports every violation with a JSON Pointer"
+          },
+          {
+            "file": "test/validation.test.mjs",
+            "name": "treats prototype-like member names as data rather than schema bypasses"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#inputs-and-outputs"
+    },
+    {
+      "id": "source.pure-nist",
+      "title": "NIST rules are applied exactly, including known defects",
+      "statement": "The library neither adds nor relaxes OSCAL rules, even for known upstream defects. Defects are documented and their observed behavior is pinned in tests.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Inputs and outputs; AGENTS.md"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/validation.test.mjs",
+            "name": "applies the NIST schema exactly, including its known missing required flags (usnistgov/OSCAL#2312)"
+          },
+          {
+            "file": "test/markup.test.mjs",
+            "name": "reads NIST-converted Markdown as CommonMark even where it disagrees with the NIST XML"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#inputs-and-outputs"
+    },
+    {
+      "id": "source.metaschema-constraints",
+      "title": "Full OSCAL validation happens before transpilation",
+      "statement": "The caller validates the source against the full OSCAL constraints, including Metaschema allowed-values, index-has-key and is-unique rules (for example with oscal-cli validate), before supplying it. oscal-docbook does not claim Metaschema conformance.",
+      "layer": "delegated",
+      "owner": "caller",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "standard",
+          "source": "DEF(AUST)IPS-5630 Edition 2 AL0",
+          "locator": "paragraph 10.17",
+          "url": "https://www.defence.gov.au/sites/default/files/2024-12/DEFENCE-AUST-IPS-5630.pdf",
+          "quote": "The contractor or organisation conducting the work shall be responsible for ensuring that the content document provided is XML compliant to the specified schema",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Responsibilities"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "A precondition on the caller; not checked by this library."
+      },
+      "docs": "docs/contract.md#responsibilities"
+    },
+    {
+      "id": "source.json-syntax",
+      "title": "Input is well-formed JSON",
+      "statement": "Input must be JSON text as RFC 8259 defines it. Malformed text fails with its position and, where known, its JSON Pointer.",
+      "layer": "standard",
+      "owner": "IETF",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "json.control-character",
+        "json.expected-colon",
+        "json.expected-delimiter",
+        "json.expected-name",
+        "json.invalid-escape",
+        "json.trailing-content",
+        "json.unexpected-character",
+        "json.unexpected-end",
+        "json.unterminated-string"
+      ],
+      "basis": [
+        {
+          "kind": "standard",
+          "source": "RFC 8259",
+          "locator": "sections 2-7",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/json-text.test.mjs",
+            "name": "rejects trailing content, invalid literals and excessive nesting precisely"
+          },
+          {
+            "file": "test/json-text.test.mjs",
+            "name": "decodes escapes exactly and keeps lone surrogate escapes for later XML diagnostics"
+          },
+          {
+            "file": "test/json-text.test.mjs",
+            "name": "assigns RFC 6901 pointers in source order"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#preservation"
+    },
+    {
+      "id": "source.json-encoding",
+      "title": "Input is UTF-8",
+      "statement": "Byte input is decoded strictly as UTF-8. Malformed bytes fail rather than being replaced.",
+      "layer": "standard",
+      "owner": "IETF",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "json.encoding"
+      ],
+      "basis": [
+        {
+          "kind": "standard",
+          "source": "RFC 8259",
+          "locator": "section 8.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-8.1",
+          "quote": "JSON text exchanged between systems that are not part of a closed ecosystem MUST be encoded using UTF-8",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/json-text.test.mjs",
+            "name": "decodes UTF-8 strictly and reports a leading byte-order mark"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#preservation"
+    },
+    {
+      "id": "source.json-duplicate-keys",
+      "title": "Duplicate member names fail",
+      "statement": "An object with two members of the same name, including escape-spelled duplicates, fails with both positions, because either value could be the one intended.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "json.duplicate-key"
+      ],
+      "basis": [
+        {
+          "kind": "standard",
+          "source": "RFC 8259",
+          "locator": "section 4",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-4",
+          "quote": "When the names within an object are not unique, the behavior of software that receives such an object is unpredictable.",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/json-text.test.mjs",
+            "name": "rejects duplicate member names, including escape-spelled duplicates, with both positions"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#preservation"
+    },
+    {
+      "id": "source.json-numbers",
+      "title": "Numbers keep their exact lexemes",
+      "statement": "Numbers are kept as written, without conversion that could lose precision.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Preservation"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/json-text.test.mjs",
+            "name": "retains exact number lexemes without precision loss"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#preservation"
+    },
+    {
+      "id": "source.json-depth-limit",
+      "title": "Nesting depth has a stated limit",
+      "statement": "Parsing refuses nesting deeper than its configured limit with a precise diagnostic, rather than exhausting the stack.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "json.depth-limit"
+      ],
+      "basis": [
+        {
+          "kind": "standard",
+          "source": "RFC 8259",
+          "locator": "section 9",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259#section-9",
+          "quote": "An implementation may set limits on the maximum depth of nesting.",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/json-text.test.mjs",
+            "name": "rejects trailing content, invalid literals and excessive nesting precisely"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#preservation"
+    },
+    {
+      "id": "output.docbook-5.0",
+      "title": "Output is valid DocBook 5.0 that DocBook XSL 1.79.2 processes",
+      "statement": "Output validates against the pinned DocBook 5.0 RELAX NG schema and Schematron rules, and processes without errors through the DocBook XSL 1.79.2 namespaced stylesheets.",
+      "layer": "standard",
+      "owner": "DocBook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "docbook.node-type",
+        "docbook.root"
+      ],
+      "basis": [
+        {
+          "kind": "standard",
+          "source": "DEF(AUST)IPS-5630 Edition 2 AL0",
+          "locator": "paragraph 10.12",
+          "url": "https://www.defence.gov.au/sites/default/files/2024-12/DEFENCE-AUST-IPS-5630.pdf",
+          "quote": "deliverables are tool set agnostic and not locking the Commonwealth into specific tools.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Inputs and outputs"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "produces DocBook that validates and processes with DocBook XSL 1.79.2"
+          },
+          {
+            "file": "test/docbook.test.mjs",
+            "name": "refuses to serialize unrepresentable characters instead of dropping them"
+          }
+        ],
+        "pending": "The same check over full transpiled documents, once the transpiler exists."
+      },
+      "docs": "docs/contract.md#inputs-and-outputs"
+    },
+    {
+      "id": "output.xml-characters",
+      "title": "Characters XML 1.0 cannot carry fail",
+      "statement": "A value containing a character outside the XML 1.0 Char production fails with its location instead of being dropped or replaced.",
+      "layer": "standard",
+      "owner": "W3C",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "docbook.xml-character",
+        "markup.xml-character"
+      ],
+      "basis": [
+        {
+          "kind": "standard",
+          "source": "Extensible Markup Language (XML) 1.0 (Fifth Edition)",
+          "locator": "section 2.2, production [2] Char",
+          "url": "https://www.w3.org/TR/xml/#charsets"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/docbook.test.mjs",
+            "name": "finds characters XML 1.0 cannot represent"
+          },
+          {
+            "file": "test/docbook.test.mjs",
+            "name": "refuses to serialize unrepresentable characters instead of dropping them"
+          },
+          {
+            "file": "test/markup.test.mjs",
+            "name": "follows CommonMark for character references to characters XML cannot carry"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#what-fails"
+    },
+    {
+      "id": "output.text-exact",
+      "title": "Text and attribute values are serialized without change",
+      "statement": "Serialization escapes only what XML requires and changes no character of text or attribute values, including carriage returns and attribute whitespace.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Preservation"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/docbook.test.mjs",
+            "name": "serializes text and attributes without changing any character"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#preservation"
+    },
+    {
+      "id": "output.deterministic",
+      "title": "Same input, same output",
+      "statement": "The same exact source, declared mapping, composition inputs and toolchain produce byte-identical DocBook, compact map, accounting and source-bundle evidence independently of locale, working directory or wall-clock time. Content layout does not depend on incidental JSON object-key order; exact source digests correctly change when original bytes change.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: The same declared inputs and toolchain produce byte-identical DocBook, source map and accounting, independently of locale, working directory, timestamps or incidental object-key order."
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Acceptance gates, gate 6"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/docbook.test.mjs",
+            "name": "serializes a complete DocBook 5.0 document deterministically"
+          },
+          {
+            "file": "test/structure.test.mjs",
+            "name": "produces deterministic descriptors with readable identities independent of graph node ids"
+          }
+        ],
+        "pending": "Repeat full transpilation and packaging under independent environments; existing serializer and structure tests establish only their component behavior."
+      },
+      "docs": "docs/contract.md#acceptance-gates"
+    },
+    {
+      "id": "output.datatype-role",
+      "title": "Plain values carry their datatype as a role",
+      "statement": "The element directly rendering a non-markup scalar value carries a role naming its Metaschema datatype, so a publication profile can style values without the library inserting break characters or computing widths. Carried fields obtain their datatype through the pinned schema binding and do not require a separate printed element.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: The element containing each non-markup scalar value carries a role naming its Metaschema datatype, so a publication profile can style values, such as allowing long ones to break, without the library inserting break characters or computing widths."
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops commit 4746403",
+          "locator": "fix: wrap long scalar values in native publications"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Responsibilities"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Transpiler tests for direct values and carried bindings; the planned rules checker."
+      },
+      "docs": "docs/contract.md#responsibilities"
+    },
+    {
+      "id": "output.no-processing-instructions",
+      "title": "No formatter processing instructions",
+      "statement": "Output contains no stylesheet processing instructions such as <?dbfo?> or <?dbhtml?>. Presentation choices belong in the publication profile.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Responsibilities"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "The planned rules checker."
+      },
+      "docs": "docs/contract.md#responsibilities"
+    },
+    {
+      "id": "preserve.every-occurrence",
+      "title": "Every source occurrence is preserved and accounted for",
+      "statement": "Every supported source occurrence, including permitted empty values and containers, retains its value, context and multiplicity. The accounting assigns each occurrence a direct rendering, a documented semantic rendering, or an explicit carriedBy relation to a printed owner. A carried field remains available through the digest-bound exact source and binding map. A readable mapping need not print every field; silent omission, undeclared summarization and source repair remain forbidden.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: Every populated OSCAL occurrence (assembly instance, flag and field instance) is printed exactly once, with no editorial suppression, summarization or concealed identifiers. An accounting record proves it."
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Preservation; AGENTS.md"
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops docs/sheetfed-mvp.md (commit 5c76cdf)",
+          "locator": "Source preparation and native output",
+          "quote": "Every original occurrence is printed or explicitly policy-suppressed.",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production occurrence accounting must prove coverage, valid carriers and exact source recovery. The historical SP 800-53 rev5 preview counted 161,449 owners under the superseded print-everything proposal; that observation does not enforce the revised contract."
+      },
+      "docs": "docs/editor-bindings.md#source-occurrences-and-regions"
+    },
+    {
+      "id": "preserve.source-bundle",
+      "title": "The delivery includes digest-bound exact source",
+      "statement": "The delivery retains the exact supplied OSCAL source bytes, including original Markdown and embedded values, and binds them by digest to the map and accounting. Carried pointers and source spans resolve within that exact snapshot. A map without its matching source is not a complete editable delivery; preserving the source does not authorize undocumented changes to rendered meaning.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production bundle and digest verification, wrong-source rejection and complete pointer/span recovery checks; wire formats and API signatures remain design work."
+      },
+      "docs": "docs/editor-bindings.md#source-preservation"
+    },
+    {
+      "id": "preserve.no-length-limit",
+      "title": "No length limit in the library",
+      "statement": "The library neither truncates nor rejects long values. A publisher that cannot lay out a value within its resources reports a precise diagnostic.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Preservation and Responsibilities"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Transpiler test with a very long value."
+      },
+      "docs": "docs/contract.md#preservation"
+    },
+    {
+      "id": "preserve.base64",
+      "title": "Representation of embedded base64",
+      "statement": "How embedded base64 attachments are represented will be decided separately. Until then the preservation rule stands: the full value is kept and a byte count cannot replace it.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "deferred",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Responsibilities"
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops commit 92baf00",
+          "locator": "fix: stop printing base64 attachments in native publications"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Decision outstanding."
+      },
+      "docs": "docs/contract.md#responsibilities"
+    },
+    {
+      "id": "markup.semantic",
+      "title": "Rich text becomes native DocBook and retains its exact source",
+      "statement": "Supported OSCAL Markdown becomes native DocBook elements with the same meaning when the selected mapping renders it. The exact Markdown remains in the digest-bound source bundle, and map entries identify its source pointer and any sub-string spans without requiring a second full copy of each string in the map.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: Supported OSCAL Markdown becomes native DocBook elements with the same meaning. The exact Markdown string is kept in the sidecar source map, not in the DocBook."
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Preservation"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "renders inline constructs with their NIST markup meanings"
+          },
+          {
+            "file": "test/markup.test.mjs",
+            "name": "renders multiline blocks as DocBook blocks"
+          }
+        ],
+        "pending": "Production source-bundle and span tests; existing markup tests establish semantic rendering only."
+      },
+      "docs": "docs/markup.md#mapping"
+    },
+    {
+      "id": "markup.authorities",
+      "title": "Markup follows NIST's specification, then its reference parser, then DocBook",
+      "statement": "The Metaschema markup specification and NIST's markup XSDs define the syntax and structure. NIST's reference parser decides only where they are silent. DocBook 5.0 decides what output is valid.",
+      "layer": "standard",
+      "owner": "NIST",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "specification",
+          "source": "Metaschema specification, Data Types",
+          "locator": "Markup Data Types",
+          "url": "https://pages.nist.gov/metaschema/specification/datatypes/",
+          "quote": "Structured prose text is designed to map cleanly to equivalent subsets of HTML and Markdown.",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "pairs quote, subscript and superscript delimiters as the NIST reference parser does"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#where-the-rules-come-from"
+    },
+    {
+      "id": "markup.raw-html",
+      "title": "Raw HTML fails",
+      "statement": "Inline or block HTML in Markdown fails; no HTML elements are mapped.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.raw-html"
+      ],
+      "basis": [
+        {
+          "kind": "specification",
+          "source": "Metaschema specification, Data Types",
+          "locator": "Markup Data Types",
+          "url": "https://pages.nist.gov/metaschema/specification/datatypes/",
+          "quote": "Note that elements such as <div>, <span>, <section> and <aside>, used in HTML to provide structure, are not permitted.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Preservation (strict standards)"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "fails with a located diagnostic where no faithful representation is defined"
+          },
+          {
+            "file": "test/markup.test.mjs",
+            "name": "reads NIST-converted Markdown as CommonMark even where it disagrees with the NIST XML"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#what-fails"
+    },
+    {
+      "id": "markup.hard-break",
+      "title": "Hard line breaks fail",
+      "statement": "A trailing double space or backslash line break fails until a representation is deliberately decided.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.hard-break"
+      ],
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markup.md, What fails"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "fails with a located diagnostic where no faithful representation is defined"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#what-fails"
+    },
+    {
+      "id": "markup.thematic-break",
+      "title": "Thematic breaks fail",
+      "statement": "A thematic break (---) fails until a representation is deliberately decided.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.thematic-break"
+      ],
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markup.md, What fails"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "fails with a located diagnostic where no faithful representation is defined"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#what-fails"
+    },
+    {
+      "id": "markup.image-title",
+      "title": "Image titles fail",
+      "statement": "An image with a title fails, because DocBook 5.0 has no place for it.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.image-title"
+      ],
+      "basis": [
+        {
+          "kind": "specification",
+          "source": "Metaschema specification, Data Types",
+          "locator": "Markup Data Types",
+          "url": "https://pages.nist.gov/metaschema/specification/datatypes/",
+          "quote": "Images (<img>) require use of the src attribute and also allow the alt and title attributes.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markup.md, What fails"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "fails with a located diagnostic where no faithful representation is defined"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#what-fails"
+    },
+    {
+      "id": "markup.link-reference",
+      "title": "Reference links fail",
+      "statement": "Reference links and link reference definitions fail.",
+      "layer": "standard",
+      "owner": "NIST",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.link-reference"
+      ],
+      "basis": [
+        {
+          "kind": "specification",
+          "source": "Metaschema specification, Data Types",
+          "locator": "Markup Data Types; its only listed exception is link references",
+          "url": "https://pages.nist.gov/metaschema/specification/datatypes/",
+          "quote": "All CommonMark features are supported, except:",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "fails with a located diagnostic where no faithful representation is defined"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#what-fails"
+    },
+    {
+      "id": "markup.table-cells",
+      "title": "Rows wider than their header fail",
+      "statement": "A table row with more cells than the header fails, because GFM would drop the extra cells.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.table-cells"
+      ],
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markup.md, What fails"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "fails with a located diagnostic where no faithful representation is defined"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#what-fails"
+    },
+    {
+      "id": "markup.code-info",
+      "title": "Text after a fence language fails",
+      "statement": "A code fence with text after its language fails, because neither NIST pre nor DocBook has a place for it.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.code-info"
+      ],
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markup.md, What fails"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "fails with a located diagnostic where no faithful representation is defined"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#what-fails"
+    },
+    {
+      "id": "markup.docbook-content",
+      "title": "Content DocBook cannot hold fails",
+      "statement": "Emphasis, quote or code inside a subscript or superscript fails, because the DocBook 5.0 content model of subscript and superscript excludes them.",
+      "layer": "standard",
+      "owner": "DocBook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.docbook-content"
+      ],
+      "basis": [
+        {
+          "kind": "specification",
+          "source": "DocBook 5.0 RELAX NG schema",
+          "locator": "db.subscript and db.superscript, content db._text",
+          "url": "https://docbook.org/xml/5.0/rng/docbook.rng"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "fails with a located diagnostic where no faithful representation is defined"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#what-fails"
+    },
+    {
+      "id": "markup.inserts",
+      "title": "Inserts are exact, named, and resolved by the caller",
+      "statement": "An insert matches NIST's reference pattern, its type and id-ref are XML NCNames, and the caller's resolver supplies its DocBook. An insert with no resolver fails.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.insert-name",
+        "markup.insert-unresolved"
+      ],
+      "basis": [
+        {
+          "kind": "specification",
+          "source": "NIST metaschema-java",
+          "locator": "insert pattern \\{\\{\\s*insert:\\s*(\\S+),\\s*(\\S+)\\s*\\}\\}",
+          "url": "https://github.com/usnistgov/metaschema-java"
+        },
+        {
+          "kind": "specification",
+          "source": "NIST metaschema-prose-base.xsd",
+          "locator": "insertType"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "recognizes inserts only in their exact form and passes them to the resolver"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#inserts"
+    },
+    {
+      "id": "markup.line-blocks",
+      "title": "markup-line stays inline",
+      "statement": "Block syntax in markup-line stays text, and a blank line fails, because inline content cannot hold paragraphs.",
+      "layer": "standard",
+      "owner": "NIST",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.line-blocks"
+      ],
+      "basis": [
+        {
+          "kind": "specification",
+          "source": "NIST metaschema-markup-line.xsd",
+          "locator": "markup-line content model"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/markup.test.mjs",
+            "name": "keeps markup-line inline: block syntax is text and a blank line fails"
+          }
+        ]
+      },
+      "docs": "docs/markup.md#mapping"
+    },
+    {
+      "id": "markup.unsupported",
+      "title": "Unmapped Markdown constructs fail",
+      "statement": "Any Markdown construct the mapping does not name fails rather than being dropped.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "codes": [
+        "markup.unsupported"
+      ],
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Preservation"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "A guard: the supported parser produces no such construct, so no test input reaches it."
+      },
+      "docs": "docs/markup.md#what-fails"
+    },
+    {
+      "id": "mapping.generic",
+      "title": "Content mappings are explicit, named and versioned",
+      "statement": "Every mapping declares its name, version, supported definitions and the treatment of occurrences as direct, semantic or carried. Shared construct/datatype rules and explicit definition-specific rules derive OSCAL facts from pinned NIST metadata, with no undocumented field exceptions or label heuristics. A readable publication mapping and a conservative full view can differ in visible detail while satisfying the same source accounting; fonts, geometry and pagination remain outside either mapping.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: The mapping is generic by construct kind and datatype, plus a small, versioned table of explicit per-definition rules. It never suppresses, groups or reorders content beyond what is documented, and contains no model-name branches."
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Authoritative structure"
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops docs/oscal-docbook-adapter.md (commit 5c76cdf)",
+          "locator": "When the generator should change",
+          "quote": "Do not add model-name branches, label regexes or undocumented field exceptions",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production tests for each advertised mapping and model, including declared ordering, coverage and failure behavior; detailed mapping tables remain design work."
+      },
+      "docs": "docs/contract.md#authoritative-structure"
+    },
+    {
+      "id": "mapping.readable-publication",
+      "title": "The readable mapping presents a document with explicit carried fields",
+      "statement": "The readable publication mapping prioritizes control labels and titles, statements with parameter inserts, guidance and labelled related-control links. Fields not separately printed remain explicitly carried and editable through the source bundle. Placeholder versus settled parameter text stays distinguishable. The conservative full view remains possible. This is an accepted mapping direction, not a completed mapping table or production support claim.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Review AC-2 and representative catalog/SSP fixtures for readable order, parameter status, related links, and complete accounting; exact mapping rules and production examples remain pending."
+      },
+      "docs": "docs/editor-bindings.md#source-occurrences-and-regions"
+    },
+    {
+      "id": "mapping.items-variablelist",
+      "title": "The conservative full view may use variablelist entries",
+      "statement": "The conservative full-view mapping may render flags, fields and untitled assemblies as captioned variablelist entries. This recorded mapping option is not a requirement to print every source occurrence in the readable view; each advertised mapping must specify its treatment explicitly.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: Flags, fields and untitled assemblies such as parts and parameters are variablelist entries whose term is a caption and whose listitem holds the value or content."
+        },
+        {
+          "kind": "reference",
+          "source": "DocBook 5: The Definitive Guide, variablelist",
+          "locator": "Description",
+          "url": "https://tdg.docbook.org/tdg/5.0/variablelist.html",
+          "quote": "A variablelist is a list consisting of terms and their definitions or descriptions.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Mapping review, 9 December 2026"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production tests for the selected conservative mapping. No existing production transpiler implements this revised contract."
+      },
+      "docs": "docs/contract.md#authoritative-structure"
+    },
+    {
+      "id": "mapping.flat-records-segmentedlist",
+      "title": "The conservative full view may use segmentedlists for flat records",
+      "statement": "A declared conservative full-view mapping may render repeated flat records as segmentedlists, splitting consecutive records by their printed columns. A readable mapping may instead render their meaning or carry them explicitly; source order and occurrence accounting remain declared and testable.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: Repeated records with only flags and single inline values, such as properties and links, are segmentedlists, split into runs of consecutive records that print the same columns."
+        },
+        {
+          "kind": "reference",
+          "source": "DocBook 5: The Definitive Guide, segmentedlist",
+          "locator": "Description",
+          "url": "https://tdg.docbook.org/tdg/5.0/segmentedlist.html",
+          "quote": "A segmentedlist consists of a set of headings (segtitles) and a list of parallel sets of elements.",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production mapping tests, including records carried instead of printed and preservation of their source order."
+      },
+      "docs": "docs/contract.md#authoritative-structure",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "mapping.properties-visible",
+      "title": "Properties are accounted for even without a separate printed table",
+      "statement": "Every property retains its full source value and context. The selected mapping declares whether it is printed directly, represented semantically, or carried by a printed ancestor. Placing a property only in normally suppressed DocBook info is not sufficient source accounting. Marking properties retain their independently required security effects.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: Properties follow the generic flat-record rule and are printed. They are not placed in info, whose content DocBook processing suppresses."
+        },
+        {
+          "kind": "specification",
+          "source": "NIST OSCAL JSON Schema, property",
+          "locator": "description",
+          "quote": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "reference",
+          "source": "DocBook 5: The Definitive Guide, info",
+          "locator": "Processing expectations",
+          "url": "https://tdg.docbook.org/tdg/5.0/info.html",
+          "quote": "Suppressed.",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production tests for direct, semantic and carried properties, including namespaced and marking properties."
+      },
+      "docs": "docs/contract.md#authoritative-structure",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "mapping.label-attribute",
+      "title": "Presentation labels retain their property provenance",
+      "statement": "Where the declared mapping uses a label property without a class or custom namespace as the DocBook label attribute, the derived label records its source provenance. The original property remains accounted for, but need not also be printed in a property table. Detailed eligibility and rendering rules remain mapping decisions.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: A titled assembly's label property without a class or namespace becomes the DocBook label attribute, recorded as generated text. The property itself stays printed."
+        },
+        {
+          "kind": "specification",
+          "source": "NIST OSCAL src/metaschema/shared-constraints/allowed-values-control-group-property-name.ent (commit e061961)",
+          "locator": "enum value=label",
+          "quote": "A human-readable label for the parent context, which may be rendered in place of the actual identifier for some use cases.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "specification",
+          "source": "DocBook 5.0 RELAX NG schema",
+          "locator": "label attribute",
+          "quote": "Specifies an identifying string for presentation purposes",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production mapping tests for label eligibility, provenance, duplicate presentation avoidance and property accounting."
+      },
+      "docs": "docs/contract.md#authoritative-structure",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "mapping.unwrapped-prose",
+      "title": "Unwrapped prose does not need a caption solely for ownership",
+      "statement": "The declared mapping respects the source relationship of markup-multiline fields NIST marks in-xml=\"UNWRAPPED\". Prose may render as native content without inventing a printed caption solely to create an owner. The map records its source relation and printed region or regions; multi-block content and any carrier require an explicit documented rule.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: A markup-multiline field NIST declares in-xml=\"UNWRAPPED\" is placed without a caption when it renders as one block, which then owns it. Prose of more than one block keeps a caption so one element owns it."
+        },
+        {
+          "kind": "specification",
+          "source": "NIST OSCAL src/metaschema/oscal_control-common_metaschema.xml (commit e061961)",
+          "locator": "define-field name=prose",
+          "quote": "in-xml=\"UNWRAPPED\"",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops docs/oscal-docbook-adapter.md (commit 5c76cdf)",
+          "locator": "Composition and source ownership",
+          "quote": "Multi-block prose retains a titled section to keep one genuine source owner",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production mapping tests for one-block and multi-block prose with complete bindings. The earlier preview caption rule is historical evidence only."
+      },
+      "docs": "docs/contract.md#authoritative-structure",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "identity.pointer-ids",
+      "title": "Region IDs use scoped source identity while pointers remain addresses",
+      "statement": "The stable rule ID is retained from the superseded pointer-only proposal. Derive region identities from scoped NIST-defined identities where available, preserving their exact values and definition/index scope. Instance pointers address the current source snapshot and do not supply durable identity. Anonymous fallbacks are explicit and collision-checked, using parent identity and structural context; their limits across edits are declared. Printed labels are not identity, and identity generation never writes private IDs into OSCAL.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: Every printed occurrence owns exactly one element whose xml:id is derived from its JSON pointer, and a sidecar maps each ID back to its pointer. OSCAL identifiers and printed text are never used as IDs."
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops docs/sheetfed-mvp.md (commit 5c76cdf)",
+          "locator": "Source preparation and native output",
+          "quote": "Printed fields keep their original JSON pointer and formal identity in the source map; a digest of that pointer supplies a unique XML ID. Each printed binding must have its own returned region.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops docs/investigations/modular-publishing-pipeline.md (commit 5c76cdf)",
+          "locator": "Explicit publication inputs",
+          "quote": "visible labels and PDF text never become editing identity",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production identity tests for array insertion/reordering of identified objects, scoped duplicate identifiers, missing identifiers, NCName encoding and collisions. Identity precedence, fallback details and API shape remain design work; anonymous fallback is not a durability guarantee."
+      },
+      "docs": "docs/editor-bindings.md#identity",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "identity.id-prefix",
+      "title": "Composition namespaces prevent generated ID collisions",
+      "statement": "Generated OSCAL IDs use the reserved oscal- prefix plus an explicit document or component namespace and a deterministic XML-safe encoding with collision checks. The historical adapter used sf-source-. A prefix alone does not make independently assembled components collision-free; exact encoding and scope framing remain design work.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: Generated IDs need a fixed prefix before the format is settled. The preview uses oscal-; OSCAL Ops used sf-source-. Consumers join IDs through the source map, so the choice does not affect them."
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Outstanding"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production namespace/encoding contract and composition tests; the reserved prefix is decided, while exact encoding and scope framing remain open."
+      },
+      "docs": "docs/editor-bindings.md#composition",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "identity.fo-kept",
+      "title": "Selectable regions retain their IDs through the publisher",
+      "statement": "Each directly selectable region has an ID on DocBook content that survives the supported publication pipeline. A carried field refers to an existing printed owner and does not promise its own page region. Where DocBook XSL drops an ID on an element such as link, an appropriate standard DocBook wrapper must preserve the selectable identity. A missing direct region is a failure, not permission to invent an undeclared carrier.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: An owning ID is placed on an element whose ID DocBook XSL 1.79.2 carries into FO. Where an element loses its ID (title, link, seg, tr, td and a variablelist entry's listitem), a phrase or para inside it carries the ID instead of the parent."
+        },
+        {
+          "kind": "evidence",
+          "source": "DocBook XSL 1.79.2 FO under Saxon 6.5.5",
+          "locator": "ID survival test and SP 800-53 rev5 preview: 161,449 of 161,449 IDs present once in FO"
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops docs/oscal-docbook-adapter.md (commit 5c76cdf)",
+          "locator": "Composition and source ownership",
+          "quote": "A missing native region remains an upstream capability issue, not permission to bind the parent instead.",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production DocBook/XSL/region tests, separately checking direct and carried bindings. The historical 161,449-ID FO survival observation does not prove Sheetfed regions or enforcement of this revised contract."
+      },
+      "docs": "docs/editor-bindings.md#source-occurrences-and-regions",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "identity.generated-provenance",
+      "title": "Generated text is recorded with its origin",
+      "statement": "Generated labels, terms, captions, resolved insert text and book titles record their originating source bindings and declared derivation separately from authored values. An insert has its own selectable token occurrence even when its visible text is generated from another source occurrence; generated text does not become the owner of that target value.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: Text the library generates (labels, terms, captions, insert text, the book title) is recorded in the sidecar with the pointer it was derived from, and never owns a source value."
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops docs/oscal-docbook-adapter.md (commit 5c76cdf)",
+          "locator": "Composition and source ownership",
+          "quote": "Generated captions, headers and resolved labels need provenance separate from authored values.",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production source-map tests distinguishing authored tokens, generated text, parameter targets and carried occurrences."
+      },
+      "docs": "docs/editor-bindings.md#insert-bindings",
+      "decided": "2026-12-09"
+    },
+    {
+      "id": "identity.insert-bindings",
+      "title": "Each parameter insert has a selectable source occurrence",
+      "statement": "Every rendered insert has its own selectable owner, including repeated inserts of the same parameter in one string. Its binding identifies the containing Markdown pointer and exact half-open UTF-16 range in the decoded source string. The token occurrence and resolved target binding remain separate, and generated placeholder or resolved text records its provenance. String offsets do not purport to be byte offsets in the original JSON.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production insert tests for repeated targets, escaping, Unicode, nested inline formatting, source ranges and region survival; the existing resolver API does not yet expose ranges or owners."
+      },
+      "docs": "docs/editor-bindings.md#insert-bindings"
+    },
+    {
+      "id": "identity.schema-bindings",
+      "title": "Bindings identify the pinned definition and its use occurrence",
+      "statement": "Every source binding identifies the exact metadata package/model/release and both its Metaschema definition and contextual use occurrence, or the explicit root context. Definition references supply datatype and documentation; use references supply context-dependent cardinality, requirement, aliases and choices. Current JSON addresses and schema references are distinct, and original schema/Metaschema divergences remain visible.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production metadata-reference tests including occurrence overrides, recursion, root context, and version/source-lock mismatches; the current structure projection does not retain every use-occurrence ID."
+      },
+      "docs": "docs/editor-bindings.md#schema-bindings"
+    },
+    {
+      "id": "identity.map-format",
+      "title": "The binding map is compact, versioned and source-bound",
+      "statement": "The delivery uses an explicit versioned compact binding map tied by digest to exact source and generated content. Shared schema/provenance records can be interned rather than copied per field. Direct, semantic, carried, generated and authored-composition relationships remain distinguishable without requiring every source occurrence to allocate a printed ID. The map schema, compact encoding and public API remain design work.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production map-schema, digest, completeness and size fixtures; no current map format is advertised as implementing this contract."
+      },
+      "docs": "docs/editor-bindings.md#map-format"
+    },
+    {
+      "id": "identity.composition",
+      "title": "Composition declares whole documents, components and authored bindings",
+      "statement": "A publication explicitly declares whether the transpiler produces a whole book or composable components. Components supply their identity namespace and map/source evidence; host-authored content supplies its own namespaced authored bindings. Assembly checks duplicate IDs and unresolved or ambiguous cross-component links and does not infer composition from generated labels.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production whole-document/component and mixed-authored-content fixtures, namespace-collision rejection and assembled cross-link checks; concrete composition API remains open."
+      },
+      "docs": "docs/editor-bindings.md#composition"
+    },
+    {
+      "id": "identity.durable",
+      "title": "Durable editing identity belongs to the consumer",
+      "statement": "The library provides deterministic scoped source identities, current pointers and explicit fallback limits. Consumers reconcile persistent identity across revisions, anonymous-item edits, identifier changes and external comments or selections. Source-derived IDs improve continuity where source identity remains unchanged, but do not guarantee durable editing identity; the library inserts no private IDs into OSCAL.",
+      "layer": "delegated",
+      "owner": "consumer",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: Pointer-derived IDs identify occurrences in one source snapshot. Following an object across edits is the consumer's responsibility; the library inserts no private identifiers into OSCAL."
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops docs/oscal-docbook-adapter.md (commit 5c76cdf)",
+          "locator": "Composition interfaces",
+          "quote": "They identify occurrences in a particular source snapshot, not durable entities after array moves.",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "A responsibility of the consumer; production documentation and identity fixtures must expose fallback and identifier-change limits."
+      },
+      "docs": "docs/contract.md#responsibilities"
+    },
+    {
+      "id": "links.resolve-or-fail",
+      "title": "Internal links resolve or fail",
+      "statement": "A # link or parameter insert resolves through the scoped OSCAL identifier index to an explicit destination binding and an existing printed destination or documented carrier. The insert token retains its own binding. An explicitly declared outbound component reference can remain unresolved until the composition boundary; missing or ambiguous targets fail at that boundary, and final assembled output has none. Carried destinations do not authorize invented source targets, silent link removal or upstream repairs.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: A # link or parameter insert resolves through the index of OSCAL identifiers to the owning element. A missing or ambiguous target fails transpilation."
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops docs/sheetfed-mvp.md (commit 5c76cdf)",
+          "locator": "Source preparation and native output",
+          "quote": "missing, hidden or ambiguous destinations remain explicit failures",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Responsibilities"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production link and carrier tests, including the SP 800-53 rev5 SA-24 missing target and cross-component links. Existing failures remain failures unless a separately documented future source-handling contract is agreed."
+      },
+      "docs": "docs/contract.md#responsibilities"
+    },
+    {
+      "id": "markings.declared-classification",
+      "title": "Declared classifications reach DocBook as security names",
+      "statement": "For each object with OSCAL-namespace marking properties, its owning printed region receives security set to a marking name derived from the exact declared values and classes, and the sidecar marking table retains the names, values, classes and source pointers. A carried property or readable mapping must not discard its security effect. The library does not choose, rank, combine or format markings; no separate printed property table is required solely for accounting.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 2",
+          "locator": "Prior contract statement, revised in register version 3: For each object with OSCAL-namespace marking properties, the element that owns it gets security set to a marking name derived from the exact declared values and classes, and the sidecar marking table lists each name's values, classes and pointers. The library does not choose, rank, combine or format markings, and the properties stay printed."
+        },
+        {
+          "kind": "specification",
+          "source": "NIST OSCAL src/metaschema/oscal_metadata_metaschema.xml (commit e061961)",
+          "locator": "property, allowed name marking",
+          "quote": "A label or descriptor that is tied to a sensitivity or classification marking system. An optional class can be used to define the specific marking system used for the associated value.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "specification",
+          "source": "DocBook 5.0 RELAX NG schema",
+          "locator": "security attribute",
+          "quote": "Indicates something about the security level associated with the element to which it applies",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "reference",
+          "source": "Sheetfed decision 0006",
+          "locator": "Decision",
+          "url": "https://github.com/dmblack/sheetfed/blob/main/docs/decisions/0006-markings-and-strict-mode.md",
+          "quote": "Jobs supply only the marking text.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markings.md"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production tests with direct and carried marked sources. Existing publisher limitations remain explicit blockers, not permission to drop or silently elevate markings."
+      },
+      "docs": "docs/markings.md#what-oscal-docbook-emits"
+    },
+    {
+      "id": "markings.handling-from-request",
+      "title": "Handling markings come from the publication request",
+      "statement": "OSCAL marking properties carry the classification only. The DLM or handling marking stays a publication request setting.",
+      "layer": "delegated",
+      "owner": "caller",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markings.md"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "A responsibility of the caller."
+      },
+      "docs": "docs/markings.md"
+    },
+    {
+      "id": "markings.scheme-module",
+      "title": "A portable module applies the marking scheme",
+      "statement": "A marking scheme module in this repository validates declared values, orders them from lowest to highest, gives each name its page and portion marking text, and produces the publisher's marking settings. Consumers choose the scheme.",
+      "layer": "delegated",
+      "owner": "marking scheme",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "reference",
+          "source": "Sheetfed decision 0001",
+          "locator": "Decision",
+          "url": "https://github.com/dmblack/sheetfed/blob/main/docs/decisions/0001-independent-and-content-neutral.md",
+          "quote": "The publisher accepts an HTML document and knows nothing about where it came from or what it contains.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markings.md"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Not yet implemented."
+      },
+      "docs": "docs/markings.md#the-marking-scheme-module"
+    },
+    {
+      "id": "markings.host-approval",
+      "title": "Host policy approves every marking text",
+      "statement": "Every marking text, declared or requested, is printed only if host policy approves it exactly, before any tool runs.",
+      "layer": "delegated",
+      "owner": "host policy",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops docs/investigations/modular-publishing-pipeline.md (commit 5c76cdf)",
+          "locator": "Marking authority and prepared documents",
+          "quote": "authored content or pack styles cannot grant permission",
+          "verified": "2026-12-09"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "A responsibility of the host."
+      },
+      "docs": "docs/markings.md#authorities"
+    },
+    {
+      "id": "markings.page-highest",
+      "title": "Each page shows the highest marking printed on it",
+      "statement": "The publisher chooses each page's marking after layout, as the highest effective marking among the content printed on that page, and checks that no content lies on a page marked lower than it.",
+      "layer": "delegated",
+      "owner": "publisher",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "reference",
+          "source": "Sheetfed supported-input contract",
+          "locator": "DocBook with Apache FOP, Markings",
+          "url": "https://github.com/dmblack/sheetfed/blob/main/docs/supported-inputs.md",
+          "quote": "Named page markings selected through DocBook `security`, on components that start pages. Other elements cannot introduce a different marking.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markings.md"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Needs a generic Sheetfed feature; not yet proposed to Sheetfed."
+      },
+      "docs": "docs/markings.md#what-sheetfed-needs"
+    },
+    {
+      "id": "markings.portion",
+      "title": "Marked content carries a portion marking",
+      "statement": "Content with its own marking prints a portion marking at its start, with text from the marking scheme, and the publisher checks it is printed.",
+      "layer": "delegated",
+      "owner": "publisher",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markings.md"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Needs a generic Sheetfed feature; not yet proposed to Sheetfed."
+      },
+      "docs": "docs/markings.md#what-sheetfed-needs"
+    },
+    {
+      "id": "markings.scheme-rules",
+      "title": "Inheritance, page floor, portion format and request conflicts",
+      "statement": "Still to decide: whether unmarked objects inherit their parent's marking; whether a page of lower-marked content shows that marking or the document's; where and how portion markings are written; and what happens when the document's marking and the publication request differ.",
+      "layer": "delegated",
+      "owner": "marking scheme",
+      "status": "open",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/markings.md"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Decisions outstanding."
+      },
+      "docs": "docs/markings.md#still-to-decide"
+    },
+    {
+      "id": "presentation.variablelist-blocks",
+      "title": "Variablelist layout is a publication-profile setting",
+      "statement": "Deeply nested variablelists can collapse to zero width in DocBook XSL's default FO list layout. The publication profile chooses the layout, for example variablelist.as.blocks=1; the library emits no layout hints.",
+      "layer": "delegated",
+      "owner": "publication profile",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "reference",
+          "source": "DocBook XSL 1.79.2 FO parameter reference, variablelist.as.blocks",
+          "locator": "Description",
+          "url": "https://docbook.sourceforge.net/release/xsl/current/doc/fo/variablelist.as.blocks.html",
+          "quote": "If you have long terms, proper list markup in the FO case may produce unattractive lists.",
+          "verified": "2026-12-09"
+        },
+        {
+          "kind": "evidence",
+          "source": "SP 800-53 rev5 preview",
+          "locator": "98 blank pages with the default; none with variablelist.as.blocks=1"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "A responsibility of the publication profile."
+      },
+      "docs": "docs/contract.md#responsibilities"
+    },
+    {
+      "id": "presentation.long-values",
+      "title": "Breaking long values is a publication-profile setting",
+      "statement": "Whether and where long unbroken values may break is decided by the publication profile, keyed on the datatype role.",
+      "layer": "delegated",
+      "owner": "publication profile",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Responsibilities"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "A responsibility of the publication profile."
+      },
+      "docs": "docs/contract.md#responsibilities"
+    },
+    {
+      "id": "presentation.resource-limits",
+      "title": "Resource limits are the publisher's",
+      "statement": "Heap size, maximum paragraph length and similar limits are set and reported by the publisher, as precise diagnostics.",
+      "layer": "delegated",
+      "owner": "publisher",
+      "status": "decided",
+      "decided": "2026-12-09",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Preservation and Responsibilities"
+        },
+        {
+          "kind": "lesson",
+          "source": "OSCAL Ops commit 92baf00",
+          "locator": "an 849,552-character paragraph needed more than 3 GiB of FOP heap"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "A responsibility of the publisher."
+      },
+      "docs": "docs/contract.md#responsibilities"
+    }
+  ]
+}
