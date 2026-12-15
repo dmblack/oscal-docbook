@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { metadata } from 'oscal-metaschema-typescript-v1.2.3/v1.2.3/catalog'
+import { metadata as componentMetadata } from 'oscal-metaschema-typescript-v1.2.3/v1.2.3/component'
+import { metadata as sspMetadata } from 'oscal-metaschema-typescript-v1.2.3/v1.2.3/ssp'
 import { describeStructure, parseTargetPath, projectStructure, StructureProjectionError } from '../src/structure.mjs'
 
 /** Resolve vendored inputs relative to this test, independently of the caller's working directory. */
@@ -218,15 +220,64 @@ test('produces deterministic descriptors with readable identities independent of
 })
 
 /**
- * Clone model metadata so a test can introduce one unsupported construct.
- * @param {(graph: object) => void} mutate - Mutation applied to the cloned graph.
- * @returns {object} Mutated metadata.
+ * Clone the graph so a test can edit metadata without changing the pinned fixture.
+ * @returns {object} Catalog metadata with a mutable copy of its graph.
  */
-function mutated(mutate) {
-  const graph = structuredClone(metadata.graph)
-  mutate(graph)
-  return { ...metadata, graph }
+function cloneCatalogMetadata() {
+  return { ...metadata, graph: structuredClone(metadata.graph) }
 }
+
+/** Exercise each NIST alias and each additional scalar on a reachable field and flag. */
+test('projects scalar datatypes under their canonical names', () => {
+  const cases = [
+    ['base64Binary', 'base64'],
+    ['dateTime', 'date-time'],
+    ['dateTime-with-timezone', 'date-time-with-timezone'],
+    ['email', 'email-address'],
+    ['nonNegativeInteger', 'non-negative-integer'],
+    ['positiveInteger', 'positive-integer'],
+    ['boolean'],
+    ['date'],
+    ['date-time'],
+    ['integer'],
+    ['ip-v4-address'],
+    ['ip-v6-address'],
+    ['non-negative-integer'],
+    ['positive-integer'],
+  ]
+  /** Select a reachable field and flag from the cloned catalog's metadata. */
+  const input = cloneCatalogMetadata()
+  const { definitions, occurrences } = input.graph
+  const root = definitions.find((definition) => definition.id === input.rootDefinitionIds[0])
+  const uuidOccurrence = occurrences.find((occurrence) => root.flagIds.includes(occurrence.id) && occurrence.name === 'uuid')
+  const uuid = definitions.find((definition) => definition.id === uuidOccurrence.definitionId)
+  const published = definitions.find((definition) => definition.kind === 'field' && definition.name === 'published')
+
+  /** Verify canonical descriptor names and retain the input spellings on the original graph records. */
+  for (const [datatype, canonical = datatype] of cases) {
+    published.datatype.value = datatype
+    uuid.datatype.value = datatype
+    const projected = projectStructure(input)
+    assert.equal(projected.definitions.find((definition) => definition.graphId === published.id).datatype, canonical, `published (${datatype})`)
+    assert.equal(projected.root.flags.find((flag) => flag.name === 'uuid').definition.datatype, canonical, `uuid (${datatype})`)
+    assert.equal(published.datatype.value, datatype)
+    assert.equal(uuid.datatype.value, datatype)
+  }
+})
+
+/** Verify that the pinned SSP and component-definition graphs project real scalar members. */
+test('projects SSP and component-definition scalar fields and flags', () => {
+  const component = projectStructure(componentMetadata)
+  const ssp = projectStructure(sspMetadata)
+  assert.equal(component.root.rootName, 'component-definition')
+  assert.equal(ssp.root.rootName, 'system-security-plan')
+  for (const structure of [component, ssp]) {
+    const portStart = structure.definitions.find((definition) => definition.id === 'oscal-implementation-common:assembly:port-range/flag:start')
+    assert.equal(portStart.datatype, 'non-negative-integer')
+  }
+  const authorized = ssp.definitions.find((definition) => definition.id === 'oscal-ssp:field:date-authorized')
+  assert.equal(authorized.datatype, 'date')
+})
 
 /**
  * Locate the occurrence of a named member in the catalog root model.
@@ -246,9 +297,9 @@ test('fails explicitly on JSON-shaping constructs it does not interpret', () => 
   const cases = [
     ['in-json', (graph) => (catalogMember(graph, 'controls').mappings[0].attributes['in-json'].value = 'SINGLETON_OR_ARRAY'), /Unsupported in-json=SINGLETON_OR_ARRAY/u],
     ['json-key', (graph) => catalogMember(graph, 'groups').mappings.push({ kind: 'json-key', value: '', attributes: {} }), /Unsupported json-key/u],
-    ['datatype', (graph) => {
-        for (const definition of graph.definitions) if (definition.name === 'class' && definition.kind === 'flag') definition.datatype = { value: 'integer' }
-      }, /Unsupported datatype integer/u],
+    ['datatype', /** Put an unsupported datatype on a reachable field. */ (graph) => {
+      graph.definitions.find((definition) => definition.kind === 'field' && definition.name === 'published').datatype.value = 'decimal'
+    }, /Unsupported datatype decimal/u],
     ['collapsible', (graph) => (graph.definitions.find((definition) => definition.name === 'remarks').attributes.collapsible = { value: 'yes' }), /Unsupported collapsible/u],
     [
       'group kind',
@@ -261,8 +312,12 @@ test('fails explicitly on JSON-shaping constructs it does not interpret', () => 
     ],
     ['dangling', (graph) => (catalogMember(graph, 'params').definitionId = 'definition:missing'), /Dangling metadata reference/u],
   ]
-  for (const [name, mutate, pattern] of cases)
-    assert.throws(() => projectStructure(mutated(mutate)), (error) => error instanceof StructureProjectionError && pattern.test(error.message), name)
+  /** Apply one unsupported construct per clone and require the corresponding projection diagnostic. */
+  for (const [name, mutate, pattern] of cases) {
+    const input = cloneCatalogMetadata()
+    mutate(input.graph)
+    assert.throws(() => projectStructure(input), (error) => error instanceof StructureProjectionError && pattern.test(error.message), name)
+  }
 })
 
 test('parses only the restricted constraint target grammar and reports predicates', () => {

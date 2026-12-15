@@ -1,17 +1,38 @@
 /** @file Projects pinned oscal-metaschema-typescript metadata into the JSON-facing structure used by the DocBook mapping. */
 
-/** Metaschema datatypes the DocBook mapping interprets. A reachable definition using another datatype fails projection. */
+/** Canonical Metaschema datatypes accepted for DocBook projection, including scalars the mapping can print as text. */
 export const SUPPORTED_DATATYPES = Object.freeze([
   'base64',
+  'boolean',
+  'date',
+  'date-time',
   'date-time-with-timezone',
   'email-address',
+  'integer',
+  'ip-v4-address',
+  'ip-v6-address',
   'markup-line',
   'markup-multiline',
+  'non-negative-integer',
+  'positive-integer',
   'string',
   'token',
   'uri',
   'uri-reference',
   'uuid',
+])
+
+/**
+ * Map deprecated datatype names to their canonical spellings using NIST's `datatype-normalize` table.
+ * @see https://github.com/usnistgov/metaschema-xslt/blob/04a4a4cd276c765a9c0bfd0e9a55ed0980e0adef/src/common/datatypes.xsl#L12-L33
+ */
+const DATATYPE_ALIASES = new Map([
+  ['base64Binary', 'base64'],
+  ['dateTime', 'date-time'],
+  ['dateTime-with-timezone', 'date-time-with-timezone'],
+  ['email', 'email-address'],
+  ['nonNegativeInteger', 'non-negative-integer'],
+  ['positiveInteger', 'positive-integer'],
 ])
 
 /**
@@ -151,8 +172,10 @@ export function projectStructure(metadata) {
     }
     compiled.set(definition.id, descriptor)
     definitions.push(descriptor)
+    /** Normalize scalar datatype names on the descriptor before checking support. */
     if (definition.kind !== 'assembly') {
-      descriptor.datatype = definition.datatype?.value ?? 'string'
+      const datatype = definition.datatype?.value ?? 'string'
+      descriptor.datatype = DATATYPE_ALIASES.get(datatype) ?? datatype
       if (!SUPPORTED_DATATYPES.includes(descriptor.datatype))
         throw new StructureProjectionError(`Unsupported datatype ${descriptor.datatype}`, id)
     }
