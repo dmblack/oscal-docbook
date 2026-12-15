@@ -2,14 +2,14 @@
 
 # oscal-docbook business rules
 
-Register version 3, 2026-12-09. Generated from [rules/business-rules.json](../rules/business-rules.json) by
+Register version 4, 2026-12-15. Generated from [rules/business-rules.json](../rules/business-rules.json) by
 [scripts/render-business-rules.mjs](../scripts/render-business-rules.mjs); edit the register, not this file.
 
 Each rule is one recorded decision, after the business rules decision points of DEF(AUST)IPS-5630
 paragraphs 2.18 to 2.22. Rule IDs are stable, and diagnostics cite them through their codes. This
 register is also the tagging conventions record that paragraph 10.14 e asks for: what is used where, and why.
 
-Decided: 59. Proposed: 0. Open: 1. Deferred: 1.
+Decided: 62. Proposed: 0. Open: 1. Deferred: 1.
 
 ## Layers
 
@@ -38,6 +38,7 @@ Decided: 59. Proposed: 0. Open: 1. Deferred: 1.
 | [scope.layers](#scopelayers) | Each concern belongs to the layer that owns it | Library decisions | oscal-docbook | Decided |
 | [source.metaschema-package](#sourcemetaschema-package) | OSCAL facts come only from the pinned metadata package | Library decisions | oscal-docbook | Decided |
 | [source.structure-projection](#sourcestructure-projection) | Unsupported JSON-shaping constructs fail projection | Library decisions | oscal-docbook | Decided |
+| [source.datatype-aliases](#sourcedatatype-aliases) | Datatype projection uses NIST's canonical names | Library decisions | oscal-docbook | Decided |
 | [source.json-schema](#sourcejson-schema) | Input is validated against the unmodified NIST JSON Schema | Standards | NIST | Decided |
 | [source.pure-nist](#sourcepure-nist) | NIST rules are applied exactly, including known defects | Library decisions | oscal-docbook | Decided |
 | [source.metaschema-constraints](#sourcemetaschema-constraints) | Full OSCAL validation happens before transpilation | Delegated decisions | caller | Decided |
@@ -70,6 +71,8 @@ Decided: 59. Proposed: 0. Open: 1. Deferred: 1.
 | [markup.line-blocks](#markupline-blocks) | markup-line stays inline | Standards | NIST | Decided |
 | [markup.unsupported](#markupunsupported) | Unmapped Markdown constructs fail | Library decisions | oscal-docbook | Decided |
 | [mapping.generic](#mappinggeneric) | Content mappings are explicit, named and versioned | Library decisions | oscal-docbook | Decided |
+| [mapping.scalar-elements](#mappingscalar-elements) | Scalar elements reflect the meaning of the OSCAL field | Library decisions | oscal-docbook | Decided |
+| [mapping.scalar-value-text](#mappingscalar-value-text) | Printed scalars preserve the authored value | Library decisions | oscal-docbook | Decided |
 | [mapping.readable-publication](#mappingreadable-publication) | The readable mapping presents a document with explicit carried fields | Library decisions | oscal-docbook | Decided |
 | [mapping.items-variablelist](#mappingitems-variablelist) | The conservative full view may use variablelist entries | Library decisions | oscal-docbook | Decided |
 | [mapping.flat-records-segmentedlist](#mappingflat-records-segmentedlist) | The conservative full view may use segmentedlists for flat records | Library decisions | oscal-docbook | Decided |
@@ -137,6 +140,19 @@ Decided: 59. Proposed: 0. Open: 1. Deferred: 1.
   - [test/structure.test.mjs](../test/structure.test.mjs): fails explicitly on JSON-shaping constructs it does not interpret
   - [test/structure.test.mjs](../test/structure.test.mjs): derives identifier anchors and references from unconditional index constraints
 - **See:** [docs/contract.md\#authoritative-structure](contract.md#authoritative-structure)
+
+### source.datatype-aliases
+
+**Datatype projection uses NIST's canonical names.** The projection resolves NIST's six deprecated datatype names to their canonical spellings on descriptors. The metadata graph retains its original spellings and source links. The projection rejects datatypes outside its supported set.
+
+- **Layer:** Library decisions. **Owner:** oscal-docbook. **Status:** Decided 2026-12-15.
+- **Basis:**
+  - [NIST metaschema-xslt](https://github.com/usnistgov/metaschema-xslt/blob/04a4a4cd276c765a9c0bfd0e9a55ed0980e0adef/src/common/datatypes.xsl#L12-L33), Pinned datatype-normalize function and deprecation-map (reference)
+- **Enforced by:**
+  - [test/structure.test.mjs](../test/structure.test.mjs): projects scalar datatypes under their canonical names
+  - [test/structure.test.mjs](../test/structure.test.mjs): projects SSP and component-definition scalar fields and flags
+  - [test/structure.test.mjs](../test/structure.test.mjs): fails explicitly on JSON-shaping constructs it does not interpret
+- **See:** [docs/contract.md\#scalar-mapping](contract.md#scalar-mapping)
 
 ### source.json-schema
 
@@ -538,6 +554,30 @@ Decided: 59. Proposed: 0. Open: 1. Deferred: 1.
   - OSCAL Ops docs/oscal-docbook-adapter.md (commit 5c76cdf), When the generator should change (lesson): “Do not add model-name branches, label regexes or undocumented field exceptions” (quote checked 2026-12-09)
 - **Not yet enforced:** Production tests for each advertised mapping and model, including declared ordering, coverage and failure behavior; detailed mapping tables remain design work.
 - **See:** [docs/contract.md\#authoritative-structure](contract.md#authoritative-structure)
+
+### mapping.scalar-elements
+
+**Scalar elements reflect the meaning of the OSCAL field.** Use native DocBook 5.0 elements when they fit the NIST field and its document context. Print IP addresses as systemitem with class="ipaddress" and use pubdate for a mapped authored document-publication timestamp in DocBook metadata. Print source modification and system authorization dates as separately labelled values when selected. Use a value element or phrase for general scalar text. The element directly printing a value carries its canonical Metaschema datatype role.
+
+- **Layer:** Library decisions. **Owner:** oscal-docbook. **Status:** Decided 2026-12-15.
+- **Basis:**
+  - [NIST Metaschema Data Types](https://pages.nist.gov/metaschema/specification/datatypes/#simple-data-types), Simple data types and their value domains (specification)
+  - [DocBook 5: The Definitive Guide](https://tdg.docbook.org/tdg/5.0/systemitem.html), DocBook 5.0 systemitem element, ipaddress class (reference)
+  - [DocBook 5: The Definitive Guide](https://tdg.docbook.org/tdg/5.0/pubdate.html), DocBook 5.0 pubdate element, description and allowed parents (reference)
+  - [DocBook 5: The Definitive Guide](https://tdg.docbook.org/tdg/5.0/phrase.html), DocBook 5.0 phrase element (reference)
+- **Not yet enforced:** Production renderer tests must verify IPv4 and IPv6 elements, document publication metadata, labelled source modification and authorization dates, and datatype roles against the vendored DocBook 5.0 schema.
+- **See:** [docs/contract.md\#scalar-mapping](contract.md#scalar-mapping)
+
+### mapping.scalar-value-text
+
+**Printed scalars preserve the authored value.** Preserve authored date, timestamp and address text. Print booleans as true or false. Render a directly printed JSON number from the retained source token to preserve its spelling and precision.
+
+- **Layer:** Library decisions. **Owner:** oscal-docbook. **Status:** Decided 2026-12-15.
+- **Basis:**
+  - [NIST Metaschema Data Types](https://pages.nist.gov/metaschema/specification/datatypes/#boolean), JSON boolean values (specification)
+  - Project decision, docs/contract.md, Scalar mapping and Preservation (decision)
+- **Not yet enforced:** Production renderer tests must verify exact printed text for addresses, date offsets, false, zero and integers beyond JavaScript's safe integer range. The existing JSON reader test covers token retention.
+- **See:** [docs/contract.md\#scalar-mapping](contract.md#scalar-mapping)
 
 ### mapping.readable-publication
 

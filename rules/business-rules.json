@@ -1,8 +1,8 @@
 {
   "$schema": "./business-rules.schema.json",
   "title": "oscal-docbook business rules",
-  "version": 3,
-  "date": "2026-12-09",
+  "version": 4,
+  "date": "2026-12-15",
   "layers": {
     "standard": {
       "title": "Standards",
@@ -151,6 +151,40 @@
         ]
       },
       "docs": "docs/contract.md#authoritative-structure"
+    },
+    {
+      "id": "source.datatype-aliases",
+      "title": "Datatype projection uses NIST's canonical names",
+      "statement": "The projection resolves NIST's six deprecated datatype names to their canonical spellings on descriptors. The metadata graph retains its original spellings and source links. The projection rejects datatypes outside its supported set.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-15",
+      "basis": [
+        {
+          "kind": "reference",
+          "source": "NIST metaschema-xslt",
+          "locator": "Pinned datatype-normalize function and deprecation-map",
+          "url": "https://github.com/usnistgov/metaschema-xslt/blob/04a4a4cd276c765a9c0bfd0e9a55ed0980e0adef/src/common/datatypes.xsl#L12-L33"
+        }
+      ],
+      "enforcement": {
+        "tests": [
+          {
+            "file": "test/structure.test.mjs",
+            "name": "projects scalar datatypes under their canonical names"
+          },
+          {
+            "file": "test/structure.test.mjs",
+            "name": "projects SSP and component-definition scalar fields and flags"
+          },
+          {
+            "file": "test/structure.test.mjs",
+            "name": "fails explicitly on JSON-shaping constructs it does not interpret"
+          }
+        ]
+      },
+      "docs": "docs/contract.md#scalar-mapping"
     },
     {
       "id": "source.json-schema",
@@ -1156,6 +1190,73 @@
         "pending": "Production tests for each advertised mapping and model, including declared ordering, coverage and failure behavior; detailed mapping tables remain design work."
       },
       "docs": "docs/contract.md#authoritative-structure"
+    },
+    {
+      "id": "mapping.scalar-elements",
+      "title": "Scalar elements reflect the meaning of the OSCAL field",
+      "statement": "Use native DocBook 5.0 elements when they fit the NIST field and its document context. Print IP addresses as systemitem with class=\"ipaddress\" and use pubdate for a mapped authored document-publication timestamp in DocBook metadata. Print source modification and system authorization dates as separately labelled values when selected. Use a value element or phrase for general scalar text. The element directly printing a value carries its canonical Metaschema datatype role.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-15",
+      "basis": [
+        {
+          "kind": "specification",
+          "source": "NIST Metaschema Data Types",
+          "locator": "Simple data types and their value domains",
+          "url": "https://pages.nist.gov/metaschema/specification/datatypes/#simple-data-types"
+        },
+        {
+          "kind": "reference",
+          "source": "DocBook 5: The Definitive Guide",
+          "locator": "DocBook 5.0 systemitem element, ipaddress class",
+          "url": "https://tdg.docbook.org/tdg/5.0/systemitem.html"
+        },
+        {
+          "kind": "reference",
+          "source": "DocBook 5: The Definitive Guide",
+          "locator": "DocBook 5.0 pubdate element, description and allowed parents",
+          "url": "https://tdg.docbook.org/tdg/5.0/pubdate.html"
+        },
+        {
+          "kind": "reference",
+          "source": "DocBook 5: The Definitive Guide",
+          "locator": "DocBook 5.0 phrase element",
+          "url": "https://tdg.docbook.org/tdg/5.0/phrase.html"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production renderer tests must verify IPv4 and IPv6 elements, document publication metadata, labelled source modification and authorization dates, and datatype roles against the vendored DocBook 5.0 schema."
+      },
+      "docs": "docs/contract.md#scalar-mapping"
+    },
+    {
+      "id": "mapping.scalar-value-text",
+      "title": "Printed scalars preserve the authored value",
+      "statement": "Preserve authored date, timestamp and address text. Print booleans as true or false. Render a directly printed JSON number from the retained source token to preserve its spelling and precision.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-15",
+      "basis": [
+        {
+          "kind": "specification",
+          "source": "NIST Metaschema Data Types",
+          "locator": "JSON boolean values",
+          "url": "https://pages.nist.gov/metaschema/specification/datatypes/#boolean"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Scalar mapping and Preservation"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production renderer tests must verify exact printed text for addresses, date offsets, false, zero and integers beyond JavaScript's safe integer range. The existing JSON reader test covers token retention."
+      },
+      "docs": "docs/contract.md#scalar-mapping"
     },
     {
       "id": "mapping.readable-publication",

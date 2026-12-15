@@ -2,9 +2,9 @@
 
 # OSCAL-to-DocBook contract
 
-Status: design contract, revised 9 December 2026 after the Sheetfed catalog preview review.
-The neutral transpiler is not implemented yet. This revision changes the intended interface and
-acceptance gates; it does not claim that the preview harness or library already meets them.
+This design contract was revised on 15 December 2026 to record the scalar mapping decisions.
+The neutral transpiler remains design work. The contract defines its intended interface and
+acceptance gates.
 
 Convert one supported OSCAL JSON document into valid DocBook and a complete source-and-binding
 delivery, preserving every authored value and structural relationship according to a documented,
@@ -188,8 +188,8 @@ markings and links across both origins before publishing. See [Composition](edit
 
 Model structure comes from the pinned metadata graph, which carries the formal model
 relationships, sequence, cardinalities, datatypes and constraints from the NIST Metaschema
-definitions. The projection derives only JSON member names, choice membership, value keys and
-identifier anchors/references from unconditional `index` and `index-has-key` constraints; it
+definitions. The projection derives JSON member names, choice membership and value keys. It derives
+identifier anchors and references from unconditional `index` and `index-has-key` constraints and
 evaluates no other Metapath. Constructs that would change the JSON shape but are not interpreted
 fail projection. A test checks the projection against the NIST JSON Schema locked in this
 repository. None of these define a canonical DocBook publication layout. A maintained mapping
@@ -203,6 +203,43 @@ retains pinned NIST definitions but does not establish a DocBook mapping. Its ve
 now serves as the independent cross-check for the projection; whether the rest of the bundle is
 retired is still to be decided. Model constructs that the
 mapping does not support must fail explicitly.
+
+<!-- @section Scalar mapping @description Records the source authorities, element choices and fidelity requirements for directly printed scalar values. -->
+
+## Scalar mapping
+
+NIST defines the datatype and meaning of each OSCAL field. The declared mapping selects a DocBook
+5.0 element that fits that meaning and is valid in its document context. The element directly
+printing the value carries the canonical Metaschema datatype in its `role`, as specified under
+[Responsibilities](#responsibilities). [NIST Metaschema datatypes](https://pages.nist.gov/metaschema/specification/datatypes/),
+[DocBook 5.0 conformance](https://docs.oasis-open.org/docbook/specs/docbook-5.0-spec-os.html#s.conformance).
+
+The projection resolves the six deprecated datatype names using NIST's pinned alias table. The
+descriptor carries the canonical name. The metadata graph retains the release's original spelling
+and source link, and its datatype bindings expose the preferred spelling as `preferredName`.
+The projection rejects unsupported datatypes. [NIST `datatype-normalize`](https://github.com/usnistgov/metaschema-xslt/blob/04a4a4cd276c765a9c0bfd0e9a55ed0980e0adef/src/common/datatypes.xsl#L12-L33).
+
+- **IP addresses.** Render both `ip-v4-address` and `ip-v6-address` as `systemitem` with
+  `class="ipaddress"`, the corresponding datatype role and the authored address text.
+  [DocBook `systemitem`](https://tdg.docbook.org/tdg/5.0/systemitem.html).
+- **Dates and timestamps.** Preserve the authored string, including any offset and fractional
+  seconds. Use `pubdate` when the declared mapping supplies the document's authored publication
+  timestamp in DocBook metadata. Present the source modification timestamp and a system's
+  authorization date as separately labelled values when printed. The publication job date remains
+  a separate fact under [Publication composition](#publication-composition).
+  [DocBook `pubdate`](https://tdg.docbook.org/tdg/5.0/pubdate.html),
+  [NIST OSCAL publication and modification timestamps](https://github.com/usnistgov/OSCAL/blob/4f02dac6f698efda387cc5f55bc99581eaf494b6/src/metaschema/oscal_metadata_metaschema.xml#L992-L1010),
+  [NIST SSP `date-authorized`](https://github.com/usnistgov/OSCAL/blob/4f02dac6f698efda387cc5f55bc99581eaf494b6/src/metaschema/oscal_ssp_metaschema.xml#L378-L381).
+- **Booleans and integers.** Write booleans as `true` or `false`. For a directly printed JSON number,
+  use the original number token retained by the JSON reader. Use the existing value element if it
+  can carry the datatype role on that value, or use `phrase` where an inline wrapper is needed.
+  [NIST Metaschema booleans](https://pages.nist.gov/metaschema/specification/datatypes/#boolean),
+  [DocBook `phrase`](https://tdg.docbook.org/tdg/5.0/phrase.html).
+
+Datatype recognition is implemented in the projection. The output rules above apply to the planned
+neutral renderer. The preview currently converts parsed JavaScript numbers to text, which can
+change the printed value. For example, it prints `9007199254740992` for `9007199254740993`. The JSON
+reader already retains the exact token. [JSON reader](../src/json-text.mjs).
 
 <!-- @section Version identity @description Keeps independent release and implementation identities distinct. -->
 
