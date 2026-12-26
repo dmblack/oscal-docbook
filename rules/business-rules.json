@@ -1575,6 +1575,56 @@
       "decided": "2026-12-27"
     },
     {
+      "id": "mapping.reference-text",
+      "title": "A reference to an untitled object holds its authored value",
+      "statement": "A value that a NIST index-has-key constraint checks becomes an xref with no text of its own when the indexed object prints titled, as a section or a biblioentry, which DocBook processing names. When the object prints untitled, as a varlistentry or a segmented-list item, DocBook XSL would generate only the formal name that every object of that kind shares, or no text at all, so the reference is a link with a linkend whose text is the authored value. An olink into another document follows the same rule.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "decided",
+      "decided": "2026-12-27",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Owner review, 27 December 2026: the findings of the rendered preview of the native mapping belong in the library"
+        },
+        {
+          "kind": "standard",
+          "source": "DocBook 5.0 RELAX NG schema",
+          "locator": "vendor/docbook/5.0/docbook.rng, element documentation of xref",
+          "quote": "A cross reference to another part of the document",
+          "verified": "2026-12-27"
+        },
+        {
+          "kind": "standard",
+          "source": "DocBook 5.0 RELAX NG schema",
+          "locator": "vendor/docbook/5.0/docbook.rng, element documentation of link",
+          "quote": "A hypertext link",
+          "verified": "2026-12-27"
+        },
+        {
+          "kind": "evidence",
+          "source": "DocBook XSL 1.79.2 fo/xref.xsl",
+          "locator": "Line 745: an xref to a varlistentry takes the text of its first term. Line 293: an xref to an element without a template, such as seglistitem, prints ??? and warns"
+        },
+        {
+          "kind": "evidence",
+          "source": "Rendered preview of the native mapping, 27 December 2026",
+          "locator": "An organisation-wide SSP: the provided-uuid of each responsibility, an xref to an untitled provided, printed as Provided Control Implementation"
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/mapping.md, References to other documents (register version 5): an olink to an untitled target holds the authored value"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Production mapping tests for references to titled and untitled objects, within one document and through olinks."
+      },
+      "docs": "docs/mapping.md#references"
+    },
+    {
       "id": "identity.pointer-ids",
       "title": "Region IDs use scoped source identity while pointers remain addresses",
       "statement": "The stable rule ID is retained from the superseded pointer-only proposal. Derive region identities from scoped NIST-defined identities where available, preserving their exact values and definition/index scope. Instance pointers address the current source snapshot and do not supply durable identity. Anonymous fallbacks are explicit and collision-checked, using parent identity and structural context; their limits across edits are declared. Printed labels are not identity, and identity generation never writes private IDs into OSCAL.",
@@ -2110,6 +2160,49 @@
         "pending": "A responsibility of the publication profile."
       },
       "docs": "docs/contract.md#responsibilities"
+    },
+    {
+      "id": "presentation.suppressed-elements",
+      "title": "The publisher prints what DocBook XSL suppresses, or fails",
+      "statement": "The mapping uses the DocBook element whose definition matches, even where DocBook XSL 1.79.2 suppresses that element in context. DocBook XSL suppresses abstract inside a biblioentry, where the mapping puts a resource description, and gives no warning. A publisher using DocBook XSL prints such an element through its style or fails; it does not drop it silently. The library does not choose another element to avoid the suppression. A printed occurrence without a page region is a failure (identity.fo-kept).",
+      "layer": "delegated",
+      "owner": "publisher",
+      "status": "decided",
+      "decided": "2026-12-27",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Owner review, 27 December 2026: the findings of the rendered preview of the native mapping belong in the library"
+        },
+        {
+          "kind": "evidence",
+          "source": "DocBook XSL 1.79.2 fo/biblio.xsl and html/biblio.xsl",
+          "locator": "Lines 298 and 283: the template for abstract in mode bibliography.mode outputs nothing"
+        },
+        {
+          "kind": "standard",
+          "source": "DocBook 5.0 RELAX NG schema",
+          "locator": "vendor/docbook/5.0/docbook.rng, element documentation of abstract; its content is one or more paragraph blocks",
+          "quote": "A summary",
+          "verified": "2026-12-27"
+        },
+        {
+          "kind": "evidence",
+          "source": "oscal-metaschema-typescript vendor/oscal/v1.2.3/src/metaschema",
+          "locator": "oscal_metadata_metaschema.xml, the description field of resource, formal name Resource Description, datatype markup-multiline: \"An optional short summary of the resource used to indicate the purpose of the resource.\""
+        },
+        {
+          "kind": "evidence",
+          "source": "Rendered preview of the native mapping, 27 December 2026",
+          "locator": "An organisation-wide SSP's resource description was missing from the PDF while DocBook validation and every publisher check passed. Joining the binding map with the publisher's page layout found the loss"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "A responsibility of the publisher. Sheetfed, as of 27 December 2026, published the preview without the description and reported no error."
+      },
+      "docs": "docs/mapping.md#by-definition"
     },
     {
       "id": "presentation.long-values",

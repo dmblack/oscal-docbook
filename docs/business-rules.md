@@ -9,7 +9,7 @@ Each rule is one recorded decision, after the business rules decision points of 
 paragraphs 2.18 to 2.22. Rule IDs are stable, and diagnostics cite them through their codes. This
 register is also the tagging conventions record that paragraph 10.14 e asks for: what is used where, and why.
 
-Decided: 62. Proposed: 0. Open: 1. Deferred: 1.
+Decided: 64. Proposed: 0. Open: 1. Deferred: 1.
 
 ## Layers
 
@@ -79,6 +79,7 @@ Decided: 62. Proposed: 0. Open: 1. Deferred: 1.
 | [mapping.label-attribute](#mappinglabel-attribute) | Presentation labels retain their property provenance | Library decisions | oscal-docbook | Decided |
 | [mapping.unwrapped-prose](#mappingunwrapped-prose) | Unwrapped prose does not need a caption solely for ownership | Library decisions | oscal-docbook | Decided |
 | [mapping.native-docbook](#mappingnative-docbook) | Each OSCAL construct maps to the DocBook element whose definition matches it | Library decisions | oscal-docbook | Decided |
+| [mapping.reference-text](#mappingreference-text) | A reference to an untitled object holds its authored value | Library decisions | oscal-docbook | Decided |
 | [identity.pointer-ids](#identitypointer-ids) | Region IDs use scoped source identity while pointers remain addresses | Library decisions | oscal-docbook | Decided |
 | [identity.id-prefix](#identityid-prefix) | Composition namespaces prevent generated ID collisions | Library decisions | oscal-docbook | Decided |
 | [identity.fo-kept](#identityfo-kept) | Selectable regions retain their IDs through the publisher | Library decisions | oscal-docbook | Decided |
@@ -97,6 +98,7 @@ Decided: 62. Proposed: 0. Open: 1. Deferred: 1.
 | [markings.portion](#markingsportion) | Marked content carries a portion marking | Delegated decisions | publisher | Decided |
 | [markings.scheme-rules](#markingsscheme-rules) | Inheritance, page floor, portion format and request conflicts | Delegated decisions | marking scheme | Open |
 | [presentation.variablelist-blocks](#presentationvariablelist-blocks) | Variablelist layout is a publication-profile setting | Delegated decisions | publication profile | Decided |
+| [presentation.suppressed-elements](#presentationsuppressed-elements) | The publisher prints what DocBook XSL suppresses, or fails | Delegated decisions | publisher | Decided |
 | [presentation.long-values](#presentationlong-values) | Breaking long values is a publication-profile setting | Delegated decisions | publication profile | Decided |
 | [presentation.resource-limits](#presentationresource-limits) | Resource limits are the publisher's | Delegated decisions | publisher | Decided |
 
@@ -670,6 +672,21 @@ Decided: 62. Proposed: 0. Open: 1. Deferred: 1.
 - **Not yet enforced:** Projection support for in-xml and for descendant (//) index paths, the name-field and definition-row check for each further model, then production mapping tests for each row.
 - **See:** [docs/mapping.md\#rule](mapping.md#rule)
 
+### mapping.reference-text
+
+**A reference to an untitled object holds its authored value.** A value that a NIST index-has-key constraint checks becomes an xref with no text of its own when the indexed object prints titled, as a section or a biblioentry, which DocBook processing names. When the object prints untitled, as a varlistentry or a segmented-list item, DocBook XSL would generate only the formal name that every object of that kind shares, or no text at all, so the reference is a link with a linkend whose text is the authored value. An olink into another document follows the same rule.
+
+- **Layer:** Library decisions. **Owner:** oscal-docbook. **Status:** Decided 2026-12-27.
+- **Basis:**
+  - Project decision, Owner review, 27 December 2026: the findings of the rendered preview of the native mapping belong in the library (decision)
+  - DocBook 5.0 RELAX NG schema, vendor/docbook/5.0/docbook.rng, element documentation of xref (standard): “A cross reference to another part of the document” (quote checked 2026-12-27)
+  - DocBook 5.0 RELAX NG schema, vendor/docbook/5.0/docbook.rng, element documentation of link (standard): “A hypertext link” (quote checked 2026-12-27)
+  - DocBook XSL 1.79.2 fo/xref.xsl, Line 745: an xref to a varlistentry takes the text of its first term. Line 293: an xref to an element without a template, such as seglistitem, prints ??? and warns (evidence)
+  - Rendered preview of the native mapping, 27 December 2026, An organisation-wide SSP: the provided-uuid of each responsibility, an xref to an untitled provided, printed as Provided Control Implementation (evidence)
+  - Project decision, docs/mapping.md, References to other documents (register version 5): an olink to an untitled target holds the authored value (decision)
+- **Not yet enforced:** Production mapping tests for references to titled and untitled objects, within one document and through olinks.
+- **See:** [docs/mapping.md\#references](mapping.md#references)
+
 ## Identity
 
 ### identity.pointer-ids
@@ -883,6 +900,20 @@ Decided: 62. Proposed: 0. Open: 1. Deferred: 1.
   - SP 800-53 rev5 preview, 98 blank pages with the default; none with variablelist.as.blocks=1 (evidence)
 - **Not yet enforced:** A responsibility of the publication profile.
 - **See:** [docs/contract.md\#responsibilities](contract.md#responsibilities)
+
+### presentation.suppressed-elements
+
+**The publisher prints what DocBook XSL suppresses, or fails.** The mapping uses the DocBook element whose definition matches, even where DocBook XSL 1.79.2 suppresses that element in context. DocBook XSL suppresses abstract inside a biblioentry, where the mapping puts a resource description, and gives no warning. A publisher using DocBook XSL prints such an element through its style or fails; it does not drop it silently. The library does not choose another element to avoid the suppression. A printed occurrence without a page region is a failure (identity.fo-kept).
+
+- **Layer:** Delegated decisions. **Owner:** publisher. **Status:** Decided 2026-12-27.
+- **Basis:**
+  - Project decision, Owner review, 27 December 2026: the findings of the rendered preview of the native mapping belong in the library (decision)
+  - DocBook XSL 1.79.2 fo/biblio.xsl and html/biblio.xsl, Lines 298 and 283: the template for abstract in mode bibliography.mode outputs nothing (evidence)
+  - DocBook 5.0 RELAX NG schema, vendor/docbook/5.0/docbook.rng, element documentation of abstract; its content is one or more paragraph blocks (standard): “A summary” (quote checked 2026-12-27)
+  - oscal-metaschema-typescript vendor/oscal/v1.2.3/src/metaschema, oscal\_metadata\_metaschema.xml, the description field of resource, formal name Resource Description, datatype markup-multiline: "An optional short summary of the resource used to indicate the purpose of the resource." (evidence)
+  - Rendered preview of the native mapping, 27 December 2026, An organisation-wide SSP's resource description was missing from the PDF while DocBook validation and every publisher check passed. Joining the binding map with the publisher's page layout found the loss (evidence)
+- **Not yet enforced:** A responsibility of the publisher. Sheetfed, as of 27 December 2026, published the preview without the description and reported no error.
+- **See:** [docs/mapping.md\#by-definition](mapping.md#by-definition)
 
 ### presentation.long-values
 
