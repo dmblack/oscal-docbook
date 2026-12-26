@@ -1474,6 +1474,41 @@
       "decided": "2026-12-09"
     },
     {
+      "id": "mapping.native-docbook",
+      "title": "Each OSCAL construct maps to the DocBook element whose definition matches it",
+      "statement": "Each OSCAL construct maps to the DocBook 5.0 element whose definition describes the same thing as NIST's description of the construct. Where no DocBook element matches, the construct takes the generic rule for its kind; nothing else decides a mapping. Labels are NIST formal names exactly, values print as authored, and order follows the model. DocBook processing and the publication style apply the presentation. The native mapping document holds the tables.",
+      "layer": "library",
+      "owner": "oscal-docbook",
+      "status": "proposed",
+      "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "docs/contract.md, Preservation: definition of unopinionated"
+        },
+        {
+          "kind": "specification",
+          "source": "NIST Metaschema specification",
+          "locator": "Definitions, <formal-name> (page dated 27 October 2026)",
+          "url": "https://pages.nist.gov/metaschema/specification/syntax/definitions/",
+          "quote": "The optional <formal-name> element provides a human-readable, short string label for the definition",
+          "verified": "2026-12-22"
+        },
+        {
+          "kind": "standard",
+          "source": "DocBook 5.0 RELAX NG schema",
+          "locator": "vendor/docbook/5.0/docbook.rng, element documentation of variablelist",
+          "quote": "A list in which each entry is composed of a set of one or more terms and an associated description",
+          "verified": "2026-12-22"
+        }
+      ],
+      "enforcement": {
+        "tests": [],
+        "pending": "Owner review of the mapping tables, projection support for in-xml, then production mapping tests for each row."
+      },
+      "docs": "docs/mapping.md#rule"
+    },
+    {
       "id": "identity.pointer-ids",
       "title": "Region IDs use scoped source identity while pointers remain addresses",
       "statement": "The stable rule ID is retained from the superseded pointer-only proposal. Derive region identities from scoped NIST-defined identities where available, preserving their exact values and definition/index scope. Instance pointers address the current source snapshot and do not supply durable identity. Anonymous fallbacks are explicit and collision-checked, using parent identity and structural context; their limits across edits are declared. Printed labels are not identity, and identity generation never writes private IDs into OSCAL.",

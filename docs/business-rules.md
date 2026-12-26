@@ -9,7 +9,7 @@ Each rule is one recorded decision, after the business rules decision points of 
 paragraphs 2.18 to 2.22. Rule IDs are stable, and diagnostics cite them through their codes. This
 register is also the tagging conventions record that paragraph 10.14 e asks for: what is used where, and why.
 
-Decided: 62. Proposed: 0. Open: 1. Deferred: 1.
+Decided: 62. Proposed: 1. Open: 1. Deferred: 1.
 
 ## Layers
 
@@ -79,6 +79,7 @@ Decided: 62. Proposed: 0. Open: 1. Deferred: 1.
 | [mapping.properties-visible](#mappingproperties-visible) | Properties are accounted for even without a separate printed table | Library decisions | oscal-docbook | Decided |
 | [mapping.label-attribute](#mappinglabel-attribute) | Presentation labels retain their property provenance | Library decisions | oscal-docbook | Decided |
 | [mapping.unwrapped-prose](#mappingunwrapped-prose) | Unwrapped prose does not need a caption solely for ownership | Library decisions | oscal-docbook | Decided |
+| [mapping.native-docbook](#mappingnative-docbook) | Each OSCAL construct maps to the DocBook element whose definition matches it | Library decisions | oscal-docbook | Proposed |
 | [identity.pointer-ids](#identitypointer-ids) | Region IDs use scoped source identity while pointers remain addresses | Library decisions | oscal-docbook | Decided |
 | [identity.id-prefix](#identityid-prefix) | Composition namespaces prevent generated ID collisions | Library decisions | oscal-docbook | Decided |
 | [identity.fo-kept](#identityfo-kept) | Selectable regions retain their IDs through the publisher | Library decisions | oscal-docbook | Decided |
@@ -652,6 +653,18 @@ Decided: 62. Proposed: 0. Open: 1. Deferred: 1.
   - OSCAL Ops docs/oscal-docbook-adapter.md (commit 5c76cdf), Composition and source ownership (lesson): “Multi-block prose retains a titled section to keep one genuine source owner” (quote checked 2026-12-09)
 - **Not yet enforced:** Production mapping tests for one-block and multi-block prose with complete bindings. The earlier preview caption rule is historical evidence only.
 - **See:** [docs/contract.md\#authoritative-structure](contract.md#authoritative-structure)
+
+### mapping.native-docbook
+
+**Each OSCAL construct maps to the DocBook element whose definition matches it.** Each OSCAL construct maps to the DocBook 5.0 element whose definition describes the same thing as NIST's description of the construct. Where no DocBook element matches, the construct takes the generic rule for its kind; nothing else decides a mapping. Labels are NIST formal names exactly, values print as authored, and order follows the model. DocBook processing and the publication style apply the presentation. The native mapping document holds the tables.
+
+- **Layer:** Library decisions. **Owner:** oscal-docbook. **Status:** Proposed.
+- **Basis:**
+  - Project decision, docs/contract.md, Preservation: definition of unopinionated (decision)
+  - [NIST Metaschema specification](https://pages.nist.gov/metaschema/specification/syntax/definitions/), Definitions, \<formal-name\> (page dated 27 October 2026) (specification): “The optional \<formal-name\> element provides a human-readable, short string label for the definition” (quote checked 2026-12-22)
+  - DocBook 5.0 RELAX NG schema, vendor/docbook/5.0/docbook.rng, element documentation of variablelist (standard): “A list in which each entry is composed of a set of one or more terms and an associated description” (quote checked 2026-12-22)
+- **Not yet enforced:** Owner review of the mapping tables, projection support for in-xml, then production mapping tests for each row.
+- **See:** [docs/mapping.md\#rule](mapping.md#rule)
 
 ## Identity
 
