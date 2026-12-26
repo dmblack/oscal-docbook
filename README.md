@@ -100,9 +100,9 @@ and schema lookup qualified by exact source and metadata identities. These are a
 requirements; the preview harness and current primitives do not implement the full interface.
 The [reproducibility notes](docs/reproducibility.md) explain what the current checks prove.
 
-Next: connect the metadata projection to a named DocBook mapping and binding ledger, then
-demonstrate an end-to-end catalog conversion with input validation, DocBook validation,
-readable composition and complete source-occurrence coverage. Broader model/release
+Next: connect the metadata projection to the [native DocBook mapping](docs/mapping.md) and a binding
+ledger, then demonstrate an end-to-end catalog conversion with input validation, DocBook validation
+and complete source-occurrence coverage. Broader model/release
 support follows the same acceptance gates. OSCAL Ops should depend on this library once that
 contract is met.
 

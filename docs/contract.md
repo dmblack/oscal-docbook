@@ -2,7 +2,8 @@
 
 # OSCAL-to-DocBook contract
 
-This design contract was revised on 15 December 2026 to record the scalar mapping decisions.
+This design contract was revised on 27 December 2026 to adopt one [native DocBook mapping](mapping.md)
+for every model, and on 15 December 2026 to record the scalar mapping decisions.
 The neutral transpiler remains design work. The contract defines its intended interface and
 acceptance gates.
 
@@ -67,10 +68,10 @@ transpiler does not take on work belonging to the layers before or after it, eve
 | Source preparation (the caller)               | Full OSCAL validation, including Metaschema constraints such as `allowed-values`, `index-has-key` and `is-unique` (for example with `oscal-cli validate`); profile resolution; selecting the model and release; the future treatment of embedded base64 attachments.           | DocBook.                                                                                           |
 | `oscal-metaschema-typescript`                 | OSCAL facts: structure, datatypes, XML wrapping (`in-xml`), identifier indexes, the JSON binding and the unmodified NIST JSON Schema.                                                                                                                                             | Presentation and DocBook.                                                                          |
 | `oscal-docbook` (this library)                | Applying the declared mapping; Markdown rendering; NIST JSON Schema validation; scoped identity-based anchors, insert owners, source/schema bindings and complete accounting; reference checks; valid, deterministic DocBook 5.0 and the source delivery. | Metaschema constraint validation, typography, layout repair, arbitrary marking promotion, persistent editing identity. |
-| Publication mapping (explicit and versioned) | Semantic composition: which source facts print, their reader-facing order, inline parameter representation, source-backed link labels, front matter and explicit carriers for nonprinted fields. | Altering the source, silently losing fields, inventing values, bypassing unsupported constructs or claiming a carrier is a direct region. |
+| [Native mapping](mapping.md) (versioned)       | Each construct's DocBook element, from matching NIST and DocBook definitions: NIST formal names as labels, model order, machine-oriented identifiers as `xml:id`, references as links, inline parameter inserts and source-backed front matter. | Altering the source, selecting or summarizing fields, inventing values or labels, bypassing unsupported constructs or claiming a carrier is a direct region. |
 | Publication style (stylesheet settings)      | Standard DocBook XSL parameters and customizations: list layout, long-value breaking, table widths, running headers, fonts and page geometry. | Semantic source ownership, content accounting and changes to source values. |
 | Publisher (DocBook XSL, FOP, Sheetfed)        | Formatting, pagination, actual page regions, PDF proofing, supported marking scopes and precise layout/resource diagnostics. | Mapping OSCAL to DocBook or silently discarding markings unsupported by its current capabilities. |
-| Consumer/composer (for example OSCAL Ops)    | Choosing the mapping and output mode; composing authored and generated components; persistent editing identity, reconciliation, source editing and painting; final cross-component link/ID checks. | Inferring source ownership from printed text or treating positional pointers as durable identities. |
+| Consumer/composer (for example OSCAL Ops)    | Choosing the mapping version and output mode; composing authored and generated components; persistent editing identity, reconciliation, source editing and painting; final cross-component link/ID checks. | Inferring source ownership from printed text or treating positional pointers as durable identities. |
 
 Input reaching this library must already satisfy the full OSCAL constraints. The library validates
 against the NIST JSON Schema only (see [Inputs and outputs](#inputs-and-outputs)) and does not
@@ -107,8 +108,8 @@ Consequences decided on 9 December 2026:
 not mean that every source flag must be printed as a labelled field. OSCAL and DocBook have
 different vocabularies, so representational rules must be documented, versioned and tested.
 The preview's earlier print-every-occurrence rule is superseded by complete accounting across
-the delivery. A readable view and a conservative full inventory view can use the same source
-and bindings under different, explicitly selected mappings.
+the delivery. One mapping applies to every model: the [native DocBook mapping](mapping.md), where
+each construct takes the DocBook element whose definition matches NIST's description.
 
 Every supported source occurrence must retain its value, context and multiplicity. Preserve
 array order. Derive structural ordering from explicit model definitions and a documented
@@ -149,15 +150,15 @@ missing internal target remain explicit failures in the neutral path. This revis
 override. A caller transformation must produce a separately identified input and preserve its own
 provenance; an additional faithful mapping requires a reviewed mapping-version change.
 
-<!-- @section Publication composition @description Separates readable semantic composition from source accounting and physical layout. -->
+<!-- @section Publication composition @description Separates the native mapping's composition from source accounting and physical layout. -->
 
 ## Publication composition
 
-The catalog acceptance view prints control labels and titles, the statement with inline parameter
-inserts, guidance, and source-backed labelled related-control links. It must not add a property table,
-raw part identifier or model-name caption solely to give a field an owner. Nonprinted fields have
-explicit carriers and remain editable through their source bindings. Choosing a mapping is a declared
-input; the default mapping and a complete inventory view's availability remain design decisions.
+The [native mapping](mapping.md) decides what prints and where; nothing else selects, groups or
+reorders fields. Labels are NIST formal names and order follows the model. Each machine-oriented
+identifier becomes its element's `xml:id` rather than printed text, and remains editable through its
+source binding. The mapping adds no property table, caption or label that no NIST formal name
+supplies. The mapping version is a declared input.
 
 Unresolved assignment/selection placeholders are visibly distinct from assigned values. Generated
 brackets, labels and resolved insert text have separate provenance from the authored Markdown and
@@ -168,8 +169,8 @@ its parameter are distinct; [Insert bindings](editor-bindings.md#insert-bindings
 DocBook `info` carries the supported source-backed title, version and authored dates, with publisher,
 authorship and legal notices only where an explicit source mapping or caller input supplies them.
 Do not infer a publisher from an arbitrary party or invent a legal notice. Preserve source UUIDs in
-the binding/source delivery; a raw UUID is not mandatory opening prose. The publisher's PDF metadata
-and cover must be checked against the chosen front-matter mapping.
+the binding/source delivery; an object's own UUID is its element's `xml:id`, not printed text. The
+publisher's PDF metadata and cover must be checked against the chosen front-matter mapping.
 
 Authored publication dates, source modification dates and a publication/build date are separate
 facts. A publication job's date is an explicit caller input, or is omitted where permitted. Neither the
@@ -254,7 +255,7 @@ reader already retains the exact token. [JSON reader](../src/json-text.mjs).
 | Upstream Metaschema compiler commit    | Tool revision associated with the published resolved source pack.                                   |
 | Source-lock and resource digests       | Exact input bytes and generated resources.                                                          |
 | Mapping version                        | Rules translating supported source constructs to DocBook.                                           |
-| Publication mapping and style identities | Separately selected semantic composition and physical presentation rules.                         |
+| Publication style identity             | Separately selected physical presentation rules.                                                    |
 | Binding format and metadata artifact identity | Map decoding, exact schema-use lookup and interpretation of build-local graph IDs.                |
 | Source document and composition namespace | Exact content revision and the scope of stable anchors across combined producers.                |
 | DocBook target version                 | Vocabulary/schema used to validate the output.                                                      |
@@ -301,9 +302,10 @@ on 9 December 2026.
 9. Prove each direct anchor survives exactly once through supported DocBook processing. Carried fields
    name existing acyclic ancestors and do not claim independent page regions. Sheetfed's adapter checks
    expected editable regions after layout; XML/FO ID survival alone does not prove a page region exists.
-10. Test AC-2 as a readable publication: statement before parameter inventories, inline assignments,
-    guidance and labelled related links, with complete nonprinted-field accounting and no ownership-only
-    structural captions. Check source-backed `info` and declared publication dates independently.
+10. Test AC-2, a component-definition and an SSP against the native mapping's tables: each construct
+    in its mapped DocBook element, NIST formal names as labels, model order, inline parameter inserts,
+    every machine-oriented identifier as an `xml:id` and complete accounting. Check source-backed
+    `info` and declared publication dates independently.
 11. Reject unrepresentable marking scopes, unresolved links and unsupported content with located
     diagnostics. Test marked controls/parts, full-book and mixed-origin component assembly; no silent loss.
 12. Decode compact and readable map encodings to the same data, and record map, XML and layout-index

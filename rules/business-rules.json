@@ -1,8 +1,8 @@
 {
   "$schema": "./business-rules.schema.json",
   "title": "oscal-docbook business rules",
-  "version": 4,
-  "date": "2026-12-15",
+  "version": 5,
+  "date": "2026-12-27",
   "layers": {
     "standard": {
       "title": "Standards",
@@ -58,7 +58,7 @@
     {
       "id": "scope.layers",
       "title": "Each concern belongs to the layer that owns it",
-      "statement": "oscal-docbook owns the declared content mapping, source accounting and portable editor bindings. The caller owns full OSCAL validation and assembly choices; the publication profile and publisher own visual layout and resource limits; consumers own persistent identity reconciliation. A named readable content mapping is separate from visual layout.",
+      "statement": "oscal-docbook owns the declared content mapping, source accounting and portable editor bindings. The caller owns full OSCAL validation and assembly choices; the publication profile and publisher own visual layout and resource limits; consumers own persistent identity reconciliation. The content mapping is separate from visual layout.",
       "layer": "library",
       "owner": "oscal-docbook",
       "status": "decided",
@@ -86,6 +86,11 @@
           "kind": "decision",
           "source": "Project decision",
           "locator": "docs/contract.md, Responsibilities"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 4",
+          "locator": "Prior statement, revised in register version 5: oscal-docbook owns the declared content mapping, source accounting and portable editor bindings. The caller owns full OSCAL validation and assembly choices; the publication profile and publisher own visual layout and resource limits; consumers own persistent identity reconciliation. A named readable content mapping is separate from visual layout."
         }
       ],
       "enforcement": {
@@ -648,7 +653,7 @@
     {
       "id": "preserve.every-occurrence",
       "title": "Every source occurrence is preserved and accounted for",
-      "statement": "Every supported source occurrence, including permitted empty values and containers, retains its value, context and multiplicity. The accounting assigns each occurrence a direct rendering, a documented semantic rendering, or an explicit carriedBy relation to a printed owner. A carried field remains available through the digest-bound exact source and binding map. A readable mapping need not print every field; silent omission, undeclared summarization and source repair remain forbidden.",
+      "statement": "Every supported source occurrence, including permitted empty values and containers, retains its value, context and multiplicity. The accounting assigns each occurrence a direct rendering, a documented semantic rendering, or an explicit carriedBy relation to a printed owner. A carried field remains available through the digest-bound exact source and binding map. The mapping need not print every occurrence as text: an occurrence it represents semantically, such as an identifier that becomes an xml:id, is accounted as semantic. Silent omission, undeclared summarization and source repair remain forbidden.",
       "layer": "library",
       "owner": "oscal-docbook",
       "status": "decided",
@@ -675,6 +680,11 @@
           "locator": "Source preparation and native output",
           "quote": "Every original occurrence is printed or explicitly policy-suppressed.",
           "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 4",
+          "locator": "Prior statement, revised in register version 5: Every supported source occurrence, including permitted empty values and containers, retains its value, context and multiplicity. The accounting assigns each occurrence a direct rendering, a documented semantic rendering, or an explicit carriedBy relation to a printed owner. A carried field remains available through the digest-bound exact source and binding map. A readable mapping need not print every field; silent omission, undeclared summarization and source repair remain forbidden."
         }
       ],
       "enforcement": {
@@ -1156,7 +1166,7 @@
     {
       "id": "mapping.generic",
       "title": "Content mappings are explicit, named and versioned",
-      "statement": "Every mapping declares its name, version, supported definitions and the treatment of occurrences as direct, semantic or carried. Shared construct/datatype rules and explicit definition-specific rules derive OSCAL facts from pinned NIST metadata, with no undocumented field exceptions or label heuristics. A readable publication mapping and a conservative full view can differ in visible detail while satisfying the same source accounting; fonts, geometry and pagination remain outside either mapping.",
+      "statement": "Every mapping declares its name, version, supported definitions and the treatment of occurrences as direct, semantic or carried. Shared construct/datatype rules and explicit definition-specific rules derive OSCAL facts from pinned NIST metadata, with no undocumented field exceptions or label heuristics. Fonts, geometry and pagination remain outside the mapping.",
       "layer": "library",
       "owner": "oscal-docbook",
       "status": "decided",
@@ -1183,6 +1193,11 @@
           "locator": "When the generator should change",
           "quote": "Do not add model-name branches, label regexes or undocumented field exceptions",
           "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 4",
+          "locator": "Prior statement, revised in register version 5: Every mapping declares its name, version, supported definitions and the treatment of occurrences as direct, semantic or carried. Shared construct/datatype rules and explicit definition-specific rules derive OSCAL facts from pinned NIST metadata, with no undocumented field exceptions or label heuristics. A readable publication mapping and a conservative full view can differ in visible detail while satisfying the same source accounting; fonts, geometry and pagination remain outside either mapping."
         }
       ],
       "enforcement": {
@@ -1259,34 +1274,13 @@
       "docs": "docs/contract.md#scalar-mapping"
     },
     {
-      "id": "mapping.readable-publication",
-      "title": "The readable mapping presents a document with explicit carried fields",
-      "statement": "The readable publication mapping prioritizes control labels and titles, statements with parameter inserts, guidance and labelled related-control links. Fields not separately printed remain explicitly carried and editable through the source bundle. Placeholder versus settled parameter text stays distinguishable. The conservative full view remains possible. This is an accepted mapping direction, not a completed mapping table or production support claim.",
-      "layer": "library",
-      "owner": "oscal-docbook",
-      "status": "decided",
-      "decided": "2026-12-09",
-      "basis": [
-        {
-          "kind": "decision",
-          "source": "Project decision",
-          "locator": "Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status"
-        }
-      ],
-      "enforcement": {
-        "tests": [],
-        "pending": "Review AC-2 and representative catalog/SSP fixtures for readable order, parameter status, related links, and complete accounting; exact mapping rules and production examples remain pending."
-      },
-      "docs": "docs/editor-bindings.md#source-occurrences-and-regions"
-    },
-    {
       "id": "mapping.items-variablelist",
-      "title": "The conservative full view may use variablelist entries",
-      "statement": "The conservative full-view mapping may render flags, fields and untitled assemblies as captioned variablelist entries. This recorded mapping option is not a requirement to print every source occurrence in the readable view; each advertised mapping must specify its treatment explicitly.",
+      "title": "Fields and untitled assemblies are variablelist entries",
+      "statement": "The native mapping renders flags, scalar fields, markup-multiline fields that are not UNWRAPPED, and assemblies with neither a name field nor sections as variablelist entries whose term is the NIST formal name. Rows for specific definitions, identifiers and references take precedence.",
       "layer": "library",
       "owner": "oscal-docbook",
       "status": "decided",
-      "decided": "2026-12-09",
+      "decided": "2026-12-27",
       "basis": [
         {
           "kind": "decision",
@@ -1310,18 +1304,28 @@
           "kind": "decision",
           "source": "Project decision",
           "locator": "Mapping review, 9 December 2026"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 4",
+          "locator": "Prior statement, revised in register version 5: The conservative full-view mapping may render flags, fields and untitled assemblies as captioned variablelist entries. This recorded mapping option is not a requirement to print every source occurrence in the readable view; each advertised mapping must specify its treatment explicitly."
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Owner review, 27 December 2026: one standards-driven mapping for every model, aligned to NIST definitions or the closest DocBook definition, with every machine-oriented identifier as an xml:id"
         }
       ],
       "enforcement": {
         "tests": [],
-        "pending": "Production tests for the selected conservative mapping. No existing production transpiler implements this revised contract."
+        "pending": "Production tests for each native-mapping row that uses variablelist entries. No existing production transpiler implements this contract."
       },
-      "docs": "docs/contract.md#authoritative-structure"
+      "docs": "docs/mapping.md#by-construct"
     },
     {
       "id": "mapping.flat-records-segmentedlist",
-      "title": "The conservative full view may use segmentedlists for flat records",
-      "statement": "A declared conservative full-view mapping may render repeated flat records as segmentedlists, splitting consecutive records by their printed columns. A readable mapping may instead render their meaning or carry them explicitly; source order and occurrence accounting remain declared and testable.",
+      "title": "Repeated flat records are segmentedlists",
+      "statement": "The native mapping renders repeated records of only flags and inline values as segmentedlists, one segtitle per NIST formal name, splitting consecutive records by their printed columns. Source order and occurrence accounting remain declared and testable.",
       "layer": "library",
       "owner": "oscal-docbook",
       "status": "decided",
@@ -1343,14 +1347,24 @@
           "url": "https://tdg.docbook.org/tdg/5.0/segmentedlist.html",
           "quote": "A segmentedlist consists of a set of headings (segtitles) and a list of parallel sets of elements.",
           "verified": "2026-12-09"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 4",
+          "locator": "Prior statement, revised in register version 5: A declared conservative full-view mapping may render repeated flat records as segmentedlists, splitting consecutive records by their printed columns. A readable mapping may instead render their meaning or carry them explicitly; source order and occurrence accounting remain declared and testable."
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Owner review, 27 December 2026: one standards-driven mapping for every model, aligned to NIST definitions or the closest DocBook definition, with every machine-oriented identifier as an xml:id"
         }
       ],
       "enforcement": {
         "tests": [],
-        "pending": "Production mapping tests, including records carried instead of printed and preservation of their source order."
+        "pending": "Production mapping tests, including the preservation of the records' source order."
       },
-      "docs": "docs/contract.md#authoritative-structure",
-      "decided": "2026-12-09"
+      "docs": "docs/mapping.md#by-construct",
+      "decided": "2026-12-27"
     },
     {
       "id": "mapping.properties-visible",
@@ -1476,11 +1490,16 @@
     {
       "id": "mapping.native-docbook",
       "title": "Each OSCAL construct maps to the DocBook element whose definition matches it",
-      "statement": "Each OSCAL construct maps to the DocBook 5.0 element whose definition describes the same thing as NIST's description of the construct. Where no DocBook element matches, the construct takes the generic rule for its kind; nothing else decides a mapping. Labels are NIST formal names exactly, values print as authored, and order follows the model. DocBook processing and the publication style apply the presentation. The native mapping document holds the tables.",
+      "statement": "One mapping applies to every model. Each OSCAL construct maps to the DocBook 5.0 element whose definition describes the same thing as NIST's description of the construct. Where no DocBook element matches, the construct takes the generic rule for its kind; nothing else decides a mapping. Labels are NIST formal names exactly, values print as authored, and order follows the model. An object's own uuid flag, which NIST defines as its machine-oriented identifier, becomes the xml:id of the element printing the object and is not printed, whether or not a NIST index lists it. DocBook processing and the publication style apply the presentation. The native mapping document holds the tables.",
       "layer": "library",
       "owner": "oscal-docbook",
-      "status": "proposed",
+      "status": "decided",
       "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Owner review, 27 December 2026: one standards-driven mapping for every model, aligned to NIST definitions or the closest DocBook definition, with every machine-oriented identifier as an xml:id"
+        },
         {
           "kind": "decision",
           "source": "Project decision",
@@ -1500,13 +1519,60 @@
           "locator": "vendor/docbook/5.0/docbook.rng, element documentation of variablelist",
           "quote": "A list in which each entry is composed of a set of one or more terms and an associated description",
           "verified": "2026-12-22"
+        },
+        {
+          "kind": "reference",
+          "source": "NIST OSCAL-Pages src/content/learn/concepts/identifier-use/_index.md (commit 73affd7), published as Identifier Use and UUIDs",
+          "url": "https://github.com/usnistgov/OSCAL-Pages/blob/73affd7364f9734fb788db0f523de74f25ffed9a/src/content/learn/concepts/identifier-use/_index.md",
+          "locator": "Identifier Types, 1. Machine-Oriented Identifiers",
+          "quote": "In OSCAL, a machine-oriented identifier is implemented using a Universally Unique Identifier (UUID) as defined by RFC 4122.",
+          "verified": "2026-12-27"
+        },
+        {
+          "kind": "reference",
+          "source": "NIST OSCAL-Pages src/content/learn/concepts/identifier-use/_index.md (commit 73affd7), published as Identifier Use and UUIDs",
+          "url": "https://github.com/usnistgov/OSCAL-Pages/blob/73affd7364f9734fb788db0f523de74f25ffed9a/src/content/learn/concepts/identifier-use/_index.md",
+          "locator": "Identifier Types, 1. Machine-Oriented Identifiers",
+          "quote": "These identifiers are intended to be auto-generated by tools when the entity is initially created.",
+          "verified": "2026-12-27"
+        },
+        {
+          "kind": "reference",
+          "source": "NIST OSCAL-Pages src/content/learn/concepts/identifier-use/_index.md (commit 73affd7), published as Identifier Use and UUIDs",
+          "url": "https://github.com/usnistgov/OSCAL-Pages/blob/73affd7364f9734fb788db0f523de74f25ffed9a/src/content/learn/concepts/identifier-use/_index.md",
+          "locator": "Identifier Types, 1. Machine-Oriented Identifiers",
+          "quote": "References to these identifiers typically follow a naming convention of the object type followed by “-uuid”.",
+          "verified": "2026-12-27"
+        },
+        {
+          "kind": "standard",
+          "source": "DocBook 5.0 RELAX NG schema",
+          "locator": "vendor/docbook/5.0/docbook.rng, attribute documentation of xml:id",
+          "quote": "Identifies the unique ID value of the element",
+          "verified": "2026-12-27"
+        },
+        {
+          "kind": "evidence",
+          "source": "oscal-metaschema-typescript vendor/oscal/v1.2.3/src/metaschema",
+          "locator": "Counted with an XML parser, 27 December 2026: 28 uuid identifier flags in the metadata, catalog, profile, component, implementation-common and ssp modules. NIST describes 16 as \"A machine-oriented, globally unique identifier\", 7 as \"Provides a globally unique means to identify\" or \"Provides a means to identify\" and 5 as \"A unique identifier\"; all 28 are the uuid datatype, so the datatype, not the wording, identifies them. The 6 token identifier flags are human-oriented."
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 4",
+          "locator": "Prior statement, proposed and revised in register version 5: Each OSCAL construct maps to the DocBook 5.0 element whose definition describes the same thing as NIST's description of the construct. Where no DocBook element matches, the construct takes the generic rule for its kind; nothing else decides a mapping. Labels are NIST formal names exactly, values print as authored, and order follows the model. DocBook processing and the publication style apply the presentation. The native mapping document holds the tables."
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 4",
+          "locator": "Withdrawn in register version 5: mapping.readable-publication, decided 2026-12-09, \"The readable mapping presents a document with explicit carried fields\": The readable publication mapping prioritizes control labels and titles, statements with parameter inserts, guidance and labelled related-control links. Fields not separately printed remain explicitly carried and editable through the source bundle. Placeholder versus settled parameter text stays distinguishable. The conservative full view remains possible. This is an accepted mapping direction, not a completed mapping table or production support claim. It chose which fields print, which no NIST or DocBook definition decides."
         }
       ],
       "enforcement": {
         "tests": [],
-        "pending": "Owner review of the mapping tables, projection support for in-xml, then production mapping tests for each row."
+        "pending": "Projection support for in-xml and for descendant (//) index paths, the name-field and definition-row check for each further model, then production mapping tests for each row."
       },
-      "docs": "docs/mapping.md#rule"
+      "docs": "docs/mapping.md#rule",
+      "decided": "2026-12-27"
     },
     {
       "id": "identity.pointer-ids",
@@ -1808,7 +1874,7 @@
     {
       "id": "markings.declared-classification",
       "title": "Declared classifications reach DocBook as security names",
-      "statement": "For each object with OSCAL-namespace marking properties, its owning printed region receives security set to a marking name derived from the exact declared values and classes, and the sidecar marking table retains the names, values, classes and source pointers. A carried property or readable mapping must not discard its security effect. The library does not choose, rank, combine or format markings; no separate printed property table is required solely for accounting.",
+      "statement": "For each object with OSCAL-namespace marking properties, its owning printed region receives security set to a marking name derived from the exact declared values and classes, and the sidecar marking table retains the names, values, classes and source pointers. A carried property keeps its security effect. The library does not choose, rank, combine or format markings; no separate printed property table is required solely for accounting.",
       "layer": "library",
       "owner": "oscal-docbook",
       "status": "decided",
@@ -1850,6 +1916,11 @@
           "kind": "decision",
           "source": "Project decision",
           "locator": "docs/markings.md"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 4",
+          "locator": "Prior statement, revised in register version 5: For each object with OSCAL-namespace marking properties, its owning printed region receives security set to a marking name derived from the exact declared values and classes, and the sidecar marking table retains the names, values, classes and source pointers. A carried property or readable mapping must not discard its security effect. The library does not choose, rank, combine or format markings; no separate printed property table is required solely for accounting."
         }
       ],
       "enforcement": {
@@ -1882,11 +1953,11 @@
     {
       "id": "markings.scheme-module",
       "title": "A portable module applies the marking scheme",
-      "statement": "A marking scheme module in this repository validates declared values, orders them from lowest to highest, gives each name its page and portion marking text, and produces the publisher's marking settings. Consumers choose the scheme.",
+      "statement": "A marking scheme module, supplied by the consumer and not part of oscal-docbook, validates declared values, orders them from lowest to highest, gives each name its page and portion marking text, and produces the publisher's marking settings. oscal-docbook emits only the security names and the marking table.",
       "layer": "delegated",
       "owner": "marking scheme",
       "status": "decided",
-      "decided": "2026-12-09",
+      "decided": "2026-12-27",
       "basis": [
         {
           "kind": "reference",
@@ -1900,11 +1971,21 @@
           "kind": "decision",
           "source": "Project decision",
           "locator": "docs/markings.md"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 4",
+          "locator": "Prior statement, revised in register version 5: A marking scheme module in this repository validates declared values, orders them from lowest to highest, gives each name its page and portion marking text, and produces the publisher's marking settings. Consumers choose the scheme."
+        },
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Owner review, 27 December 2026: ranking, combining and formatting markings is a marking scheme concern, not a mapping; NIST's marking property maps to DocBook security (markings.declared-classification)"
         }
       ],
       "enforcement": {
         "tests": [],
-        "pending": "Not yet implemented."
+        "pending": "A responsibility of the consumer's marking scheme module."
       },
       "docs": "docs/markings.md#the-marking-scheme-module"
     },

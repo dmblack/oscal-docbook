@@ -2,8 +2,8 @@
 
 # Security markings
 
-Status: design, 9 December 2026. Not implemented. The consumer (OSCAL Ops) needs this from its first
-release, so it is designed ahead of the transpiler.
+Status: design, 9 December 2026, revised 27 December 2026. Not implemented. The consumer (OSCAL
+Ops) needs this from its first release, so it is designed ahead of the transpiler.
 
 A document's classification is declared in its OSCAL source and printed by the publisher. Each layer
 does one part, consistent with the [responsibilities](contract.md#responsibilities):
@@ -12,7 +12,7 @@ does one part, consistent with the [responsibilities](contract.md#responsibiliti
 | --- | --- | --- |
 | OSCAL source | Declares classifications with NIST `marking` properties, on the document or any object. | |
 | oscal-docbook | Puts a marking name in DocBook `security` on each element that owns a marked object, and reports a marking table: each name's exact declared values, classes and source pointers. | Choose, rank, combine or format markings. |
-| Marking scheme module (portable, in this repository) | Knows one marking scheme (for example Australian Government classifications): which declared values are valid, their order from lowest to highest, and how a portion marking is written. Turns the marking table into the publisher's marking settings. | Approve markings. |
+| Marking scheme module (portable, supplied by the consumer; not part of oscal-docbook) | Knows one marking scheme (for example Australian Government classifications): which declared values are valid, their order from lowest to highest, and how a portion marking is written. Turns the marking table into the publisher's marking settings. | Approve markings. |
 | Host policy | Approves every marking text exactly, as OSCAL Ops does today. | |
 | Publisher (Sheetfed) | Prints page and portion markings and checks them in the PDF. | Know OSCAL or any marking scheme. |
 
@@ -20,7 +20,9 @@ Decided on 9 December 2026:
 
 - **Classification only.** OSCAL `marking` properties carry the classification. The DLM or handling
   marking stays a publication request setting, as in OSCAL Ops today.
-- **The scheme module lives here**, beside the publication profiles, so any consumer can use it.
+- **The scheme module is not part of oscal-docbook** (revised 27 December 2026; on 9 December it was
+  to live here). Ranking, combining and formatting markings is a scheme concern, not a mapping. The
+  consumer supplies the module; oscal-docbook emits only the `security` names and the marking table.
 - **Pages show the highest marking on them, and marked content carries a portion marking.** A page's
   marking is chosen from the content actually printed on that page, not from its chapter.
 
@@ -56,7 +58,7 @@ For every object with one or more OSCAL-namespace `marking` properties:
    of the properties that declared them, and each element that uses it.
 3. The document's own marking (`metadata` properties) is reported as the document marking.
 4. The exact `marking` properties remain in the separate, digest-bound source bundle and source
-   accounting. Their printed representation is declared by the mapping profile; publisher
+   accounting. Their printed representation is declared by the mapping; publisher
    limitations never authorize their removal or a change to their values.
 
 The library does not decide what a marking means, whether an object without one inherits its parent's,

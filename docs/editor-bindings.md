@@ -285,8 +285,9 @@ them or establish a universal resource guarantee.
   and the declared scope required for repeated component reuse.
 - Final map property names, schema version, interning/index conventions, digest framing and
   separately delivered source-bundle packaging.
-- The content mapping that authorizes particular fields to be carried and the human-readable
-  parameter assignment/selection notation. A carrier mechanism alone settles neither.
+- The human-readable parameter assignment/selection notation. The [native mapping](mapping.md)
+  decides which occurrences are represented semantically rather than printed, such as identifiers
+  as `xml:id`; a carrier mechanism alone does not settle the notation.
 - Standalone/component API shape, supported DocBook component roots and host composition protocol.
 - Adoption of a published, verified metadata artifact exposing the needed JSON bindings, with
   compatibility checks against the currently pinned release.
