@@ -9,7 +9,7 @@ Each rule is one recorded decision, after the business rules decision points of 
 paragraphs 2.18 to 2.22. Rule IDs are stable, and diagnostics cite them through their codes. This
 register is also the tagging conventions record that paragraph 10.14 e asks for: what is used where, and why.
 
-Decided: 64. Proposed: 0. Open: 1. Deferred: 1.
+Decided: 65. Proposed: 0. Open: 1. Deferred: 1.
 
 ## Layers
 
@@ -89,6 +89,7 @@ Decided: 64. Proposed: 0. Open: 1. Deferred: 1.
 | [identity.map-format](#identitymap-format) | The binding map is compact, versioned and source-bound | Library decisions | oscal-docbook | Decided |
 | [identity.composition](#identitycomposition) | Composition declares whole documents, components and authored bindings | Library decisions | oscal-docbook | Decided |
 | [identity.durable](#identitydurable) | Durable editing identity belongs to the consumer | Delegated decisions | consumer | Decided |
+| [identity.unprinted-reported](#identityunprinted-reported) | The consumer reports mapped elements that did not print | Delegated decisions | consumer | Decided |
 | [links.resolve-or-fail](#linksresolve-or-fail) | Internal links resolve or fail | Library decisions | oscal-docbook | Decided |
 | [markings.declared-classification](#markingsdeclared-classification) | Declared classifications reach DocBook as security names | Library decisions | oscal-docbook | Decided |
 | [markings.handling-from-request](#markingshandling-from-request) | Handling markings come from the publication request | Delegated decisions | caller | Decided |
@@ -98,7 +99,7 @@ Decided: 64. Proposed: 0. Open: 1. Deferred: 1.
 | [markings.portion](#markingsportion) | Marked content carries a portion marking | Delegated decisions | publisher | Decided |
 | [markings.scheme-rules](#markingsscheme-rules) | Inheritance, page floor, portion format and request conflicts | Delegated decisions | marking scheme | Open |
 | [presentation.variablelist-blocks](#presentationvariablelist-blocks) | Variablelist layout is a publication-profile setting | Delegated decisions | publication profile | Decided |
-| [presentation.suppressed-elements](#presentationsuppressed-elements) | The publisher prints what DocBook XSL suppresses, or fails | Delegated decisions | publisher | Decided |
+| [presentation.suppressed-elements](#presentationsuppressed-elements) | The publication profile decides whether suppressed elements print | Delegated decisions | publication profile | Decided |
 | [presentation.long-values](#presentationlong-values) | Breaking long values is a publication-profile setting | Delegated decisions | publication profile | Decided |
 | [presentation.resource-limits](#presentationresource-limits) | Resource limits are the publisher's | Delegated decisions | publisher | Decided |
 
@@ -716,7 +717,7 @@ Decided: 64. Proposed: 0. Open: 1. Deferred: 1.
 
 ### identity.fo-kept
 
-**Selectable regions retain their IDs through the publisher.** Each directly selectable region has an ID on DocBook content that survives the supported publication pipeline. A carried field refers to an existing printed owner and does not promise its own page region. Where DocBook XSL drops an ID on an element such as link, an appropriate standard DocBook wrapper must preserve the selectable identity. A missing direct region is a failure, not permission to invent an undeclared carrier.
+**Selectable regions retain their IDs through the publisher.** Each directly selectable region has an ID on DocBook content that survives the supported publication pipeline. A carried field refers to an existing printed owner and does not promise its own page region. Where DocBook XSL drops an ID on an element such as link, an appropriate standard DocBook wrapper must preserve the selectable identity. A missing direct region is a failure, not permission to invent an undeclared carrier. An element that the publication profile declares unprinted has no region to keep; the consumer reports it as unprinted (presentation.suppressed-elements, identity.unprinted-reported).
 
 - **Layer:** Library decisions. **Owner:** oscal-docbook. **Status:** Decided 2026-12-09.
 - **Basis:**
@@ -724,6 +725,7 @@ Decided: 64. Proposed: 0. Open: 1. Deferred: 1.
   - Historical register version 2, Prior contract statement, revised in register version 3: An owning ID is placed on an element whose ID DocBook XSL 1.79.2 carries into FO. Where an element loses its ID (title, link, seg, tr, td and a variablelist entry's listitem), a phrase or para inside it carries the ID instead of the parent. (decision)
   - DocBook XSL 1.79.2 FO under Saxon 6.5.5, ID survival test and SP 800-53 rev5 preview: 161,449 of 161,449 IDs present once in FO (evidence)
   - OSCAL Ops docs/oscal-docbook-adapter.md (commit 5c76cdf), Composition and source ownership (lesson): “A missing native region remains an upstream capability issue, not permission to bind the parent instead.” (quote checked 2026-12-09)
+  - Historical register version 4, Prior statement, revised in register version 5: Each directly selectable region has an ID on DocBook content that survives the supported publication pipeline. A carried field refers to an existing printed owner and does not promise its own page region. Where DocBook XSL drops an ID on an element such as link, an appropriate standard DocBook wrapper must preserve the selectable identity. A missing direct region is a failure, not permission to invent an undeclared carrier. (decision)
 - **Not yet enforced:** Production DocBook/XSL/region tests, separately checking direct and carried bindings. The historical 161,449-ID FO survival observation does not prove Sheetfed regions or enforcement of this revised contract.
 - **See:** [docs/editor-bindings.md\#source-occurrences-and-regions](editor-bindings.md#source-occurrences-and-regions)
 
@@ -790,6 +792,18 @@ Decided: 64. Proposed: 0. Open: 1. Deferred: 1.
   - OSCAL Ops docs/oscal-docbook-adapter.md (commit 5c76cdf), Composition interfaces (lesson): “They identify occurrences in a particular source snapshot, not durable entities after array moves.” (quote checked 2026-12-09)
 - **Not yet enforced:** A responsibility of the consumer; production documentation and identity fixtures must expose fallback and identifier-change limits.
 - **See:** [docs/contract.md\#responsibilities](contract.md#responsibilities)
+
+### identity.unprinted-reported
+
+**The consumer reports mapped elements that did not print.** The consumer that publishes the DocBook compares the binding map with the publisher's page layout and reports each direct binding that has no page region. A missing region for an element that the publication profile declares unprinted is expected (presentation.suppressed-elements); any other missing region is a failure (identity.fo-kept). The publisher's checks compare the PDF with what the stylesheets asked it to print, so they cannot find an element that a stylesheet leaves out. This comparison can, and it needs no OSCAL knowledge in the publisher.
+
+- **Layer:** Delegated decisions. **Owner:** consumer. **Status:** Decided 2026-12-27.
+- **Basis:**
+  - Project decision, Owner review, 27 December 2026: an element that DocBook presentation leaves out can be expected, but its absence is never silent; the check belongs with the consumer, which knows the content that must print, not in the generic publisher (decision)
+  - [Sheetfed README.md (commit 601154d)](https://github.com/dmblack/sheetfed/blob/601154d6ed4f198ddf57641d05ed774143f3cdfc/README.md#docbook), DocBook (reference): “The text comparison starts from the XSL-FO, so it cannot find source content that a stylesheet left out.” (quote checked 2026-12-27)
+  - Rendered preview of the native mapping, 27 December 2026, Joining the binding map with the publisher's page layout found an unprinted resource description after every publisher check had passed (evidence)
+- **Not yet enforced:** A responsibility of the consumer. As of 27 December 2026 only the preview of the native mapping makes this comparison, and how a profile declares unprinted elements is still to define.
+- **See:** [docs/mapping.md\#suppressed-elements](mapping.md#suppressed-elements)
 
 ## Links
 
@@ -903,17 +917,19 @@ Decided: 64. Proposed: 0. Open: 1. Deferred: 1.
 
 ### presentation.suppressed-elements
 
-**The publisher prints what DocBook XSL suppresses, or fails.** The mapping uses the DocBook element whose definition matches, even where DocBook XSL 1.79.2 suppresses that element in context. DocBook XSL suppresses abstract inside a biblioentry, where the mapping puts a resource description, and gives no warning. A publisher using DocBook XSL prints such an element through its style or fails; it does not drop it silently. The library does not choose another element to avoid the suppression. A printed occurrence without a page region is a failure (identity.fo-kept).
+**The publication profile decides whether suppressed elements print.** The mapping uses the DocBook element whose definition matches, even where DocBook processing does not present that element in context. DocBook's reference documentation describes a biblioentry as a raw collection of named fields from which the processing system selects, with no expectation that every field is presented. DocBook XSL 1.79.2 does not print abstract inside a biblioentry, where the mapping puts a resource description, and gives no warning. That is standard DocBook presentation, not a publisher fault, and the publisher is not expected to override it. Whether such an element prints is the publication profile's choice: the profile keeps the DocBook XSL presentation and declares the element unprinted, or supplies a stylesheet that prints it. The library does not choose another element to avoid the suppression. The consumer reports elements that did not print (identity.unprinted-reported).
 
-- **Layer:** Delegated decisions. **Owner:** publisher. **Status:** Decided 2026-12-27.
+- **Layer:** Delegated decisions. **Owner:** publication profile. **Status:** Decided 2026-12-27.
 - **Basis:**
-  - Project decision, Owner review, 27 December 2026: the findings of the rendered preview of the native mapping belong in the library (decision)
-  - DocBook XSL 1.79.2 fo/biblio.xsl and html/biblio.xsl, Lines 298 and 283: the template for abstract in mode bibliography.mode outputs nothing (evidence)
+  - Project decision, Owner review, 27 December 2026, revising the same day's statement that the publisher prints such an element or fails: leaving abstract out of a biblioentry is a DocBook feature and expected, so the publisher is not patched to print it, and whether it prints is the publication profile's choice (decision)
+  - [DocBook 5: The Definitive Guide, version 1.0.4 for DocBook V5.0](https://tdg.docbook.org/tdg/5.0/biblioentry.html), biblioentry, Processing expectations (reference): “There is no expectation that a system will present all of the fields in a biblioentry” (quote checked 2026-12-27)
+  - [DocBook 5: The Definitive Guide, version 1.0.4 for DocBook V5.0](https://tdg.docbook.org/tdg/5.0/abstract.html), abstract, Processing expectations (reference): “Sometimes suppressed.” (quote checked 2026-12-27)
+  - DocBook XSL 1.79.2 fo/biblio.xsl and html/biblio.xsl, fo/biblio.xsl line 298 and html/biblio.xsl line 283: the template for abstract in mode bibliography.mode outputs nothing. Of the 68 templates in that mode in fo/biblio.xsl, it is the only one that does (evidence)
   - DocBook 5.0 RELAX NG schema, vendor/docbook/5.0/docbook.rng, element documentation of abstract; its content is one or more paragraph blocks (standard): “A summary” (quote checked 2026-12-27)
   - oscal-metaschema-typescript vendor/oscal/v1.2.3/src/metaschema, oscal\_metadata\_metaschema.xml, the description field of resource, formal name Resource Description, datatype markup-multiline: "An optional short summary of the resource used to indicate the purpose of the resource." (evidence)
-  - Rendered preview of the native mapping, 27 December 2026, An organisation-wide SSP's resource description was missing from the PDF while DocBook validation and every publisher check passed. Joining the binding map with the publisher's page layout found the loss (evidence)
-- **Not yet enforced:** A responsibility of the publisher. Sheetfed, as of 27 December 2026, published the preview without the description and reported no error.
-- **See:** [docs/mapping.md\#by-definition](mapping.md#by-definition)
+  - Rendered preview of the native mapping, 27 December 2026, Under the stock stylesheets an organisation-wide SSP's resource description did not print, while DocBook validation and every publisher check passed; joining the binding map with the publisher's page layout found it. A one-template stylesheet supplied to the publisher printed it, with its ID (evidence)
+- **Not yet enforced:** A responsibility of the publication profile. How a profile declares the elements it leaves unprinted is still to define (docs/mapping.md, Needed before implementation).
+- **See:** [docs/mapping.md\#suppressed-elements](mapping.md#suppressed-elements)
 
 ### presentation.long-values
 

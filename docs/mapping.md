@@ -30,6 +30,7 @@ for its kind. Nothing else decides a mapping. This applies the contract's meanin
 | NIST Metaschema | [Specification](https://pages.nist.gov/metaschema/specification/syntax/definitions/), page dated 27 October 2026 |
 | NIST OSCAL identifiers | [Identifier Use and UUIDs](https://pages.nist.gov/OSCAL/learn/concepts/identifier-use/), source `usnistgov/OSCAL-Pages` commit [`73affd7`](https://github.com/usnistgov/OSCAL-Pages/blob/73affd7364f9734fb788db0f523de74f25ffed9a/src/content/learn/concepts/identifier-use/_index.md), 10 June 2025 |
 | DocBook 5.0 | `vendor/docbook/5.0/docbook.rng`. Quoted definitions are the schema's element documentation |
+| DocBook processing | [DocBook 5: The Definitive Guide](https://tdg.docbook.org/tdg/5.0/), version 1.0.4 for DocBook V5.0, read 27 December 2026. Its processing expectations say how DocBook expects an element to be presented; they do not decide a mapping |
 
 ## By construct
 
@@ -92,10 +93,9 @@ A `biblioentry` holds only bibliographic elements, so each member of a resource 
 other members are still to map ([needed before implementation](#needed-before-implementation)).
 `abstract` is also the only bibliographic element that holds paragraphs, which a `markup-multiline`
 description needs; `bibliomisc` ("Untyped bibliographic information") holds inline text only.
-DocBook XSL 1.79.2 suppresses `abstract` inside a bibliography entry (`fo/biblio.xsl` and
-`html/biblio.xsl`, mode `bibliography.mode`) and gives no warning. The mapping keeps `abstract`,
-because only the definitions decide a mapping. The publisher prints it or fails
-(`presentation.suppressed-elements`).
+DocBook XSL 1.79.2 does not print an `abstract` inside a bibliography entry, which DocBook allows.
+The mapping keeps `abstract`, and the publication profile decides whether it prints
+([suppressed elements](#suppressed-elements)).
 
 `metadata` itself takes the construct rules: a `section` titled "Document Metadata". The `info` entries
 above are additional, because DocBook processing suppresses `info` (`mapping.properties-visible`).
@@ -146,6 +146,57 @@ Other SSP assemblies with a `title` field (`authorized-privilege`, `location`, `
 | `revision`: "An entry in a sequential list of revisions" | `revision` | DocBook requires a `date`; both OSCAL revision dates are optional | Construct rule |
 | `metadata/version`: "Used to distinguish a specific revision of an OSCAL document" | `releaseinfo`: "Information about a particular release of a document" | A revision is not a release. `revnumber` matches but is valid only inside `revision` | Construct rule |
 | `metadata/last-modified`: "The date and time the document was last stored for later retrieval" | `date`: "The date of publication or revision of a document" | Storing is neither publication nor revision | Construct rule |
+
+### Suppressed elements
+
+DocBook does not expect every element to print. Its guide calls a `biblioentry` "raw": it holds
+named fields, and the processing system selects which to present. "There is no expectation that a
+system will present all of the fields in a biblioentry"
+([biblioentry](https://tdg.docbook.org/tdg/5.0/biblioentry.html)). Of `abstract`, the guide says
+"Sometimes suppressed." ([abstract](https://tdg.docbook.org/tdg/5.0/abstract.html)).
+
+DocBook XSL 1.79.2 suppresses `abstract` there. Its template for an `abstract` inside a
+`biblioentry` outputs nothing (`fo/biblio.xsl` line 298 and `html/biblio.xsl` line 283, mode
+`bibliography.mode`), and it gives no warning. Of the 68 templates in that mode in
+`fo/biblio.xsl`, it is the only one that outputs nothing. Under the stock stylesheets, a resource
+description therefore does not print.
+
+The mapping keeps `abstract` (`presentation.suppressed-elements`):
+
+- **The definitions decide.** `abstract` ("A summary") matches NIST's "short summary of the
+  resource". Choosing an element for the way it prints would break the [rule](#rule).
+- **No other element fits.** `bibliomisc` ("Untyped bibliographic information") holds inline text
+  only, so it cannot hold a `markup-multiline` description. A `bibliomixed` entry would print it:
+  "The processing system is generally expected to present each and every element in the entry"
+  ([bibliomixed](https://tdg.docbook.org/tdg/5.0/bibliomixed.html)). But a `bibliomixed` entry is
+  "cooked": it holds the punctuation between its fields, which the OSCAL source does not have and
+  the library does not write.
+- **The publisher is not at fault.** Leaving the abstract out is standard DocBook presentation. A
+  publisher that changed it would apply one publication's choice to every publication, and its PDFs
+  would differ from those that the stock stylesheets make.
+
+Whether resource descriptions print is the publication profile's choice. A profile either keeps the
+stock presentation and declares `abstract` in a `biblioentry` unprinted, or supplies a stylesheet
+that prints it. In the preview of 27 December 2026, a stylesheet with this one template, imported
+after DocBook XSL's, printed each description as a paragraph block and kept its ID for the page
+layout:
+
+```xml
+<!-- d is the DocBook namespace and fo the XSL-FO one. text-indent cancels the entry's hanging indent. -->
+<xsl:template match="d:abstract" mode="bibliography.mode">
+  <fo:block text-indent="0pt">
+    <xsl:attribute name="id"><xsl:call-template name="object.id"/></xsl:attribute>
+    <xsl:apply-templates/>
+  </fo:block>
+</xsl:template>
+```
+
+Either way, the omission is not silent. The publisher's checks compare the PDF with what the
+stylesheets asked it to print, so they cannot find what a stylesheet leaves out. The consumer
+compares the binding map with the publisher's page layout and reports each
+[direct binding](editor-bindings.md#source-occurrences-and-regions) that has no page region. A
+missing region that the profile declared is expected, and any other is a failure
+(`identity.unprinted-reported`). That comparison found the missing description in the preview.
 
 ## References to other documents
 
@@ -227,6 +278,9 @@ Recorded, not repaired (`source.pure-nist`). They show in the output as NIST wro
   `media-type` and `hash`, still need theirs; `base64` waits on `preserve.base64`. `abstract` holds
   paragraphs only (`para`, `formalpara`, `simpara`), so a description with a list, table or code
   block outside a paragraph also needs a decision.
+- **Declaring unprinted elements.** How a publication profile declares the elements it leaves
+  unprinted, so that the consumer's comparison can tell an expected omission from a failure
+  (`identity.unprinted-reported`), is still to define.
 - **Human-oriented identifiers.** NIST: "A human-oriented identifier incorporates semantic that
   support readability and processing by humans", for example control identifiers "allowing them to
   quickly determine what security control is being referred to, simply by its identifier value".
