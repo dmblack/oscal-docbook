@@ -67,7 +67,9 @@ GitHub repository.
   - name fields not yet decided;
   - references with no target in the document.
 
-  A document that reaches an open clash without a provisional treatment is refused. So is an internal link that names
+  A document that reaches an open clash without a provisional treatment is refused. Of NIST's seven oscal-content v1.6.0
+  JSON examples for these models, ifa_ssp-example converts. Five are refused at the open clash for resource remarks in a
+  bibliography entry, and example-component-definition because two of its statements share one uuid. So is an internal link that names
   no object, or a parameter insert, which no mapping rule covers yet.
   Run `npm run transpile -- <input.json> <output.xml> <output.map.json>`.
 - The extracted OSCAL Ops adapter retained under [`experimental/ops-adapter`](experimental/ops-adapter/ORIGIN.md)
@@ -125,4 +127,7 @@ contract is met.
 ## License
 
 Project code is [MIT licensed](LICENSE). Vendored NIST sources retain their
-[upstream notice](vendor/oscal/v1.2.3/LICENSE.md); see [NOTICE](NOTICE).
+[upstream notice](vendor/oscal/v1.2.3/LICENSE.md); see [NOTICE](NOTICE). The transpiler's tests use NIST's published
+examples from [oscal-content](https://github.com/usnistgov/oscal-content) v1.6.0, unchanged and pinned in
+[oscal-content.lock.json](oscal-content.lock.json); they are in the
+[public domain](vendor/oscal-content/v1.6.0/LICENSE.md).

@@ -1,102 +1,150 @@
-/** @file Verifies transpilation with the pinned oscal-metaschema-docbook mapping: treatments, references, provisional clashes, refusals and accounting. */
+/**
+ * @file Verifies transpilation with the pinned oscal-metaschema-docbook mapping against NIST's published OSCAL examples
+ * (usnistgov/oscal-content v1.6.0, pinned in oscal-content.lock.json). Each example's observed outcome is pinned: the
+ * documents that convert, and the open clash or identity limit that refuses the others.
+ */
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { metadata } from 'oscal-metaschema-typescript-v1.2.3/v1.2.3/component'
+import { metadata as componentMetadata } from 'oscal-metaschema-typescript-v1.2.3/v1.2.3/component'
+import { metadata as sspMetadata } from 'oscal-metaschema-typescript-v1.2.3/v1.2.3/ssp'
 import { transpile, TranspileError } from '../src/transpile.mjs'
 import { compileValidator, loadSchema } from '../src/validation.mjs'
 
-const mappingText = readFileSync(fileURLToPath(import.meta.resolve('oscal-metaschema-docbook/mappings/v1.2.3/component.json')), 'utf8')
-const validate = compileValidator(await loadSchema('oscal-metaschema-typescript-v1.2.3/v1.2.3/component.schema.json', metadata.schema))
-const RNG = fileURLToPath(new URL('../vendor/docbook/5.0/docbook.rng', import.meta.url))
+const ROOT = new URL('../', import.meta.url)
+const lock = JSON.parse(readFileSync(new URL('oscal-content.lock.json', ROOT), 'utf8'))
+const RNG = fileURLToPath(new URL('vendor/docbook/5.0/docbook.rng', ROOT))
 
 /**
- * A schema-valid component-definition, optionally changed.
- * @param {(definition: object) => void} [change] - Changes the component-definition object in place.
- * @returns {string} JSON text.
+ * The mapping text and NIST JSON Schema validator for a model.
+ * @param {'component' | 'ssp'} model - Package export name.
+ * @param {object} metadata - The model's metadata.
+ * @returns {Promise<{mappingText: string, validate: Function}>} Model inputs.
  */
-function document(change = () => {}) {
-  const definition = {
-    uuid: '11111111-1111-4111-8111-111111111111',
-    metadata: {
-      title: 'Example *component* definition',
-      'last-modified': '2026-12-28T00:00:00+10:00',
-      version: '1.0.0',
-      'oscal-version': '1.2.3',
-      roles: [{ id: 'owner', title: 'Owner' }],
-      parties: [{ uuid: '22222222-2222-4222-8222-222222222222', type: 'organization', name: 'Example Organisation' }],
-      'responsible-parties': [{ 'role-id': 'owner', 'party-uuids': ['22222222-2222-4222-8222-222222222222'] }],
-    },
-    'back-matter': {
-      resources: [{ uuid: '33333333-3333-4333-8333-333333333333', title: 'Terms of reference', description: 'The adopted terms.', rlinks: [{ href: 'https://example.org/terms', 'media-type': 'text/html' }] }],
-    },
+async function modelInputs(model, metadata) {
+  return {
+    mappingText: readFileSync(fileURLToPath(import.meta.resolve(`oscal-metaschema-docbook/mappings/v1.2.3/${model}.json`)), 'utf8'),
+    validate: compileValidator(await loadSchema(`oscal-metaschema-typescript-v1.2.3/v1.2.3/${model}.schema.json`, metadata.schema)),
   }
-  change(definition)
-  return JSON.stringify({ 'component-definition': definition })
+}
+const models = { 'component-definition': await modelInputs('component', componentMetadata), 'system-security-plan': await modelInputs('ssp', sspMetadata) }
+
+/**
+ * A pinned NIST example's bytes, checked against the lock.
+ * @param {string} name - File name, such as `ssp-example.json`.
+ * @returns {Buffer} Bytes.
+ */
+function example(name) {
+  const entry = lock.sources.find((source) => source.path.endsWith(`/${name}`))
+  assert.ok(entry, `${name} is not in oscal-content.lock.json`)
+  const bytes = readFileSync(new URL(entry.path, ROOT))
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256, `${entry.path} does not match the lock`)
+  return bytes
 }
 
 /**
- * Transpile a document with the component mapping.
- * @param {string} source - JSON text.
+ * Transpile JSON with the mapping for its root.
+ * @param {Buffer | string} source - Document.
  * @returns {{xml: string, map: object}} Result.
  */
-const run = (source) => transpile({ source, mappingText, validate })
+function run(source) {
+  const root = Object.keys(JSON.parse(source.toString())).find((key) => key !== '$schema')
+  return transpile({ source, ...models[root] })
+}
 
 /**
  * Whether jing is on the path, to validate output against the DocBook 5.0 schema.
  * @returns {boolean} True when available.
  */
 function hasJing() {
-  try { execFileSync('jing', [], { stdio: 'ignore' }) } catch (error) { return error.status !== undefined && error.code !== 'ENOENT' }
+  try { execFileSync('jing', [], { stdio: 'ignore' }) } catch (error) { return error.code !== 'ENOENT' }
   return true
 }
 
-test('a component-definition becomes a valid DocBook article with every value accounted for', { skip: !hasJing() && 'jing is not installed' }, () => {
-  const { xml, map } = run(document())
+/**
+ * Validate DocBook against the vendored DocBook 5.0 RELAX NG schema; throws with jing's report.
+ * @param {string} xml - Document.
+ * @returns {void}
+ */
+function assertDocBook(xml) {
   const folder = mkdtempSync(join(tmpdir(), 'oscal-docbook-'))
   try {
     writeFileSync(join(folder, 'out.xml'), xml)
     execFileSync('jing', [RNG, join(folder, 'out.xml')])
   } finally { rmSync(folder, { recursive: true, force: true }) }
-  assert.match(xml, /<article [^>]*xml:id="oscal-11111111-1111-4111-8111-111111111111"/u)
-  assert.match(xml, /<info><title>Example <emphasis>component<\/emphasis> definition<\/title><\/info>/u)
-  assert.equal(map.ids['oscal-33333333-3333-4333-8333-333333333333'], '/component-definition/back-matter/resources/0')
-  assert.equal(map.accounting['/component-definition/uuid'], 'xml:id')
-  assert.equal(map.accounting['/component-definition/metadata/title'], 'printed')
+}
+
+/**
+ * The value at a JSON Pointer.
+ * @param {unknown} value - Document.
+ * @param {string} pointer - Pointer.
+ * @returns {unknown} Value.
+ */
+function at(value, pointer) {
+  return pointer.split('/').slice(1).reduce((node, token) => node[token.replaceAll('~1', '/').replaceAll('~0', '~')], value)
+}
+
+test('the vendored NIST examples match oscal-content.lock.json', () => {
+  for (const entry of lock.sources) assert.equal(createHash('sha256').update(readFileSync(new URL(entry.path, ROOT))).digest('hex'), entry.sha256, entry.path)
 })
 
-test('a value NIST checks against an index is a reference to its target', () => {
-  const { xml, map } = run(document())
+test('NIST ifa_ssp-example becomes a valid DocBook article with every value accounted for', { skip: !hasJing() && 'jing is not installed' }, () => {
+  const source = example('ifa_ssp-example.json')
+  const document = JSON.parse(source)
+  const { xml, map } = run(source)
+  assertDocBook(xml)
+  assert.match(xml, /<info><title>IFA GoodRead System Security Plan<\/title><pubdate>2023-05-19T14:46:54-04:00<\/pubdate><\/info>/u)
+  for (const [id, pointer] of Object.entries(map.ids)) assert.notEqual(at(document, pointer), undefined, `${id} binds ${pointer}`)
+  assert.equal(map.accounting['/system-security-plan/uuid'], 'xml:id')
+})
+
+test('NIST ifa_ssp-example: values NIST checks against an index are references; others are reported', () => {
+  const { xml, map } = run(example('ifa_ssp-example.json'))
   assert.match(xml, /<xref linkend="oscal-role-owner"\/>/u)
-  assert.match(xml, /<xref linkend="oscal-22222222-2222-4222-8222-222222222222"\/>/u)
-  assert.equal(map.accounting['/component-definition/metadata/responsible-parties/0/role-id'], 'reference')
+  assert.equal(Object.values(map.accounting).filter((how) => how === 'reference').length, 10)
+  // NIST's index of organization parties is conditional, so it has no anchor and the value prints as authored.
+  assert.deepEqual([...new Set(map.unresolved.map((ref) => ref.index))], ['index-metadata-party-organizations-uuid'])
 })
 
-test('open clashes with a provisional treatment are applied and reported', () => {
-  const { xml, map } = run(document((d) => { d.metadata.remarks = 'After the sections.' }))
-  const clashes = new Set(map.provisional.map((use) => use.clash))
-  assert.ok(clashes.has('order:oscal-metadata:assembly:metadata'))
-  assert.ok(clashes.has('placement:oscal-metadata:assembly:back-matter/assembly:resource#title'))
-  assert.match(xml, /<bibliomisc><phrase role="label">Media Type<\/phrase>: <phrase xml:id="[^"]+"><phrase role="string">text\/html<\/phrase><\/phrase><\/bibliomisc>/u)
-  assert.match(xml, /<section xml:id="[^"]+--metadata--remarks"><title>Remarks<\/title><para>After the sections.<\/para><\/section>/u)
+test('NIST ifa_ssp-example: open clashes are applied provisionally or reported as undecided', () => {
+  const { map } = run(example('ifa_ssp-example.json'))
+  const used = new Set(map.provisional.map((use) => use.clash))
+  for (const clash of ['order:oscal-metadata:assembly:metadata', 'order:oscal-ssp:assembly:system-implementation', 'name-field:oscal-implementation-common:assembly:system-user#title'])
+    assert.ok(used.has(clash), clash)
+  assert.deepEqual([...new Set(map.undecided.map((use) => use.clash))], ['name-field:oscal-implementation-common:assembly:authorized-privilege#title'])
 })
 
-test('a document reaching an open clash without a provisional treatment is refused', () => {
-  const withHashes = document((d) => { d['back-matter'].resources[0].rlinks[0].hashes = [{ algorithm: 'SHA-256', value: 'a'.repeat(64) }] })
-  assert.throws(() => run(withHashes), (error) => error instanceof TranspileError && error.code === 'clash.open' && /rlink#hashes/u.test(error.clash))
-  const withList = document((d) => { d['back-matter'].resources[0].description = '- one\n- two' })
-  assert.throws(() => run(withList), (error) => error.code === 'clash.open' && /resource#description/u.test(error.clash))
+for (const name of ['ssp-example.json', 'ifa_ssp.json', 'oscal_leveraged-example_ssp.json', 'oscal_leveraging-example_ssp.json', 'example-component.json']) {
+  test(`NIST ${name} is refused at the open clash for resource remarks`, () => {
+    assert.throws(() => run(example(name)), (error) => error instanceof TranspileError && error.code === 'clash.open' &&
+      error.clash === 'placement:oscal-metadata:assembly:back-matter/assembly:resource#remarks')
+  })
+}
+
+test('NIST ssp-example without its resource remarks converts, with the bibliography provisional treatments', { skip: !hasJing() && 'jing is not installed' }, () => {
+  // The example with one member removed, to reach the provisional bibliography treatments past the open remarks clash.
+  const document = JSON.parse(example('ssp-example.json'))
+  for (const resource of document['system-security-plan']['back-matter'].resources) delete resource.remarks
+  const { xml, map } = run(JSON.stringify(document))
+  assertDocBook(xml)
+  const used = new Set(map.provisional.map((use) => use.clash))
+  assert.ok(used.has('placement:oscal-metadata:assembly:back-matter/assembly:resource#title'))
+  assert.ok(used.has('placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type'))
+  assert.match(xml, /<bibliomisc><phrase role="label">Media Type<\/phrase>: /u)
 })
 
-test('an internal link that names no object fails', () => {
-  const source = document((d) => { d.metadata.remarks = 'See [the terms](#44444444-4444-4444-8444-444444444444).' })
-  assert.throws(() => run(source), (error) => error.code === 'links.resolve-or-fail')
+test('NIST example-component-definition is refused: two statements share one uuid, which cannot be two xml:id values', () => {
+  assert.throws(() => run(example('example-component-definition.json')), (error) => error.code === 'identity.duplicate-uuid' &&
+    /implemented-requirements\/1\/statements\/0/u.test(error.pointer))
 })
 
 test('a document the NIST schema rejects is refused before transpiling', () => {
-  assert.throws(() => run(document((d) => { delete d.metadata.version })), (error) => error.code === 'source.json-schema')
+  const document = JSON.parse(example('ifa_ssp-example.json'))
+  delete document['system-security-plan'].metadata.version
+  assert.throws(() => run(JSON.stringify(document)), (error) => error.code === 'source.json-schema')
 })

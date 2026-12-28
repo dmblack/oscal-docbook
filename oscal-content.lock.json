@@ -1,0 +1,49 @@
+{
+  "version": "1",
+  "about": "NIST's published OSCAL example documents, used as test inputs. Files are unchanged from the pinned commit of usnistgov/oscal-content and are in the public domain (LICENSE.md).",
+  "repository": "https://github.com/usnistgov/oscal-content",
+  "release": "v1.6.0",
+  "commit": "f0de6d8d8c059d374f15e0ae07508d82e370fc1d",
+  "sources": [
+    {
+      "path": "vendor/oscal-content/v1.6.0/LICENSE.md",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/LICENSE.md",
+      "sha256": "9f0ddd1ed71f691bb483965a7c46e1315ab6cc28dac0426d4c3d27108aafde13"
+    },
+    {
+      "path": "vendor/oscal-content/v1.6.0/examples/component-definition/json/example-component-definition.json",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/examples/component-definition/json/example-component-definition.json",
+      "sha256": "52f142887f598ae912d794cc7189628336047a0874f326077d3f87f471733fea"
+    },
+    {
+      "path": "vendor/oscal-content/v1.6.0/examples/component-definition/json/example-component.json",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/examples/component-definition/json/example-component.json",
+      "sha256": "c6cb4b702a76d9459c778f066561e6155efd5dc83cc65dd9c3e2a3c1cb873cc7"
+    },
+    {
+      "path": "vendor/oscal-content/v1.6.0/examples/ssp/json/ifa_ssp-example.json",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/examples/ssp/json/ifa_ssp-example.json",
+      "sha256": "bfbdec10b2425d65767f7aa487849d58eaca82cf45f7736084f3481932931498"
+    },
+    {
+      "path": "vendor/oscal-content/v1.6.0/examples/ssp/json/ifa_ssp.json",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/examples/ssp/json/ifa_ssp.json",
+      "sha256": "9d749c8a3e24bc98da23d5bc9dc0f7d7e1eb86b248e29118e0c382d80f58226b"
+    },
+    {
+      "path": "vendor/oscal-content/v1.6.0/examples/ssp/json/oscal_leveraged-example_ssp.json",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/examples/ssp/json/oscal_leveraged-example_ssp.json",
+      "sha256": "84ced02e0b48aadd518077a3e8dd581c584ceb1b6816a8b46c67aee40b5758b3"
+    },
+    {
+      "path": "vendor/oscal-content/v1.6.0/examples/ssp/json/oscal_leveraging-example_ssp.json",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/examples/ssp/json/oscal_leveraging-example_ssp.json",
+      "sha256": "6ad52555690e4f444b2e3ba741f184ededef62035f9e1c29b857a3eb74040a1c"
+    },
+    {
+      "path": "vendor/oscal-content/v1.6.0/examples/ssp/json/ssp-example.json",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/examples/ssp/json/ssp-example.json",
+      "sha256": "4bccd9f5d15250d0460e2ea740b35234d1a65f4f2ce7dc2d7eb666b9888aa3c6"
+    }
+  ]
+}

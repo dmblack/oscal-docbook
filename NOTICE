@@ -4,5 +4,9 @@ Files under vendor/oscal/v1.2.3 are unchanged upstream NIST OSCAL material.
 Their original terms and notices are preserved in vendor/oscal/v1.2.3/LICENSE.md.
 The root MIT license does not replace those upstream terms.
 
+Files under vendor/oscal-content/v1.6.0 are unchanged NIST OSCAL example documents from
+usnistgov/oscal-content, used as test inputs. They are in the public domain; their notice is
+preserved in vendor/oscal-content/v1.6.0/LICENSE.md, and oscal-content.lock.json pins each file.
+
 experimental/ops-adapter contains code extracted from OSCAL Ops commit 578273f.
 Its provenance and experimental status are documented in its ORIGIN.md.

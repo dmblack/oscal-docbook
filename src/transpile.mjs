@@ -269,8 +269,11 @@ class State {
     if (member.kind !== 'assembly' || member.max === 1 || value === undefined) return false
     const definition = this.definition(member.definition)
     if (!definition.treatments.some((t) => t.when === 'repeated-and-flat')) return false
+    // Each instance must also take the flat-records treatment: an earlier treatment in the mapping's order, such as a
+    // section titled by a name field that is present, takes precedence.
     return value.every((item) => definition.members.every((m) => item[m.jsonKey] === undefined ||
-      (m.kind === 'field' && m.max === 1 && m.datatype !== 'markup-multiline' && !m.flags)))
+      (m.kind === 'field' && m.max === 1 && m.datatype !== 'markup-multiline' && !m.flags)) &&
+      this.treatment(definition, item, true).when === 'repeated-and-flat')
   }
 
   /**
@@ -611,7 +614,8 @@ class State {
     const valueContent = blocks ? (this.account(valuePointer, 'printed'), this.valueNodes(member.value, member.datatype, raw, valuePointer)) : [element('para', {}, this.inline(member, raw, valuePointer, ancestors))]
     if (member.also) {
       if (member.also.in !== 'info') throw new TranspileError('mapping.also', `An also-treatment in ${member.also.in} is not supported`, { pointer })
-      this.info.push(element(member.also.element, {}, this.valueNodes(member.value, member.datatype, raw, valuePointer)))
+      const copy = member.also.value?.text === 'literal' ? [text(String(raw))] : this.valueNodes(member.also.value ?? member.value, member.datatype, raw, valuePointer)
+      this.info.push(element(member.also.element, {}, copy))
     }
     if (member.as === 'blocks') {
       if (flags.length) throw new TranspileError('mapping.blocks-flags', 'Unwrapped prose cannot carry flags', { pointer })
