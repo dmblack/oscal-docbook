@@ -114,9 +114,11 @@ test('NIST ifa_ssp-example: values NIST checks against an index are references; 
 test('NIST ifa_ssp-example: open clashes are applied provisionally or reported as undecided', () => {
   const { map } = run(example('ifa_ssp-example.json'))
   const used = new Set(map.provisional.map((use) => use.clash))
-  for (const clash of ['order:oscal-metadata:assembly:metadata', 'order:oscal-ssp:assembly:system-implementation', 'name-field:oscal-implementation-common:assembly:system-user#title'])
+  for (const clash of ['order:oscal-metadata:assembly:metadata', 'order:oscal-ssp:assembly:system-implementation'])
     assert.ok(used.has(clash), clash)
-  assert.deepEqual([...new Set(map.undecided.map((use) => use.clash))], ['name-field:oscal-implementation-common:assembly:authorized-privilege#title'])
+  // The system-user and authorized-privilege titles are decided name fields (review proposal name-fields-title).
+  assert.ok(![...used].some((clash) => clash.startsWith('name-field:')), [...used].join(', '))
+  assert.deepEqual(map.undecided, [])
 })
 
 for (const name of ['ssp-example.json', 'ifa_ssp.json', 'oscal_leveraged-example_ssp.json', 'oscal_leveraging-example_ssp.json', 'example-component.json']) {
@@ -133,7 +135,9 @@ test('NIST ssp-example without its resource remarks converts, with the bibliogra
   const { xml, map } = run(JSON.stringify(document))
   assertDocBook(xml)
   const used = new Set(map.provisional.map((use) => use.clash))
-  assert.ok(used.has('placement:oscal-metadata:assembly:back-matter/assembly:resource#title'))
+  // The resource title is a decided match (review proposal resource-title), no longer a provisional treatment.
+  assert.ok(!used.has('placement:oscal-metadata:assembly:back-matter/assembly:resource#title'))
+  assert.match(xml, /<biblioentry [^>]*><title xml:id="[^"]*--title">Enterprise Logging and Auditing System Security Plan<\/title>/u)
   assert.ok(used.has('placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type'))
   assert.match(xml, /<bibliomisc><phrase role="label">Media Type<\/phrase>: /u)
 })
