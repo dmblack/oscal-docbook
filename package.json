@@ -27,7 +27,7 @@
     "micromark-extension-gfm-table": "2.1.2",
     "micromark-util-character": "2.1.1",
     "micromark-util-classify-character": "2.0.1",
-    "oscal-metaschema-docbook": "github:dmblack/oscal-metaschema-docbook#fda84f1600bb80d47b486a198796979999c04f50",
+    "oscal-metaschema-docbook": "github:dmblack/oscal-metaschema-docbook#af462a03859399fc0bab7f7c3deaed02df2b42fe",
     "oscal-metaschema-typescript-v1.2.3": "https://github.com/dmblack/oscal-metaschema-typescript/releases/download/oscal/v1.2.3/2026.12.9-rc.1/oscal-metaschema-typescript-v1.2.3-2026.12.9-rc.1.tgz"
   },
   "license": "MIT"
