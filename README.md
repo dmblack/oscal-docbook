@@ -20,9 +20,11 @@ flowchart LR
   Publisher --> PDF[PDF or other output]
 ```
 
-**This repository does not yet expose the neutral JSON-to-DocBook API.** It provides verified
-sources, a metadata projection and XML/markup primitives. The complete source-binding and
-publication mapping remain to be implemented. Nothing is published
+**The neutral JSON-to-DocBook API is not complete yet.** A first transpiler converts OSCAL v1.2.3
+component-definitions and system security plans by applying the generated mapping files of
+[oscal-metaschema-docbook](https://github.com/dmblack/oscal-metaschema-docbook). It does not yet produce the complete
+source-and-binding delivery the contract requires: the source bundle, schema bindings and insert bindings remain to be
+implemented. Nothing is published
 to npm; `private: true` prevents accidental package publication and does not affect this public
 GitHub repository.
 
@@ -56,6 +58,18 @@ GitHub repository.
   a test checks the register against the tests, documents and diagnostic codes it names.
 - The vendored DocBook 5.0 RELAX NG and Schematron schemas, byte-identical to two independent
   distributions (DocBook CDN and Debian `docbook5-xml`).
+- A first transpiler, [`src/transpile.mjs`](src/transpile.mjs), for OSCAL v1.2.3 component-definitions and system
+  security plans. It makes no mapping decisions: every treatment comes from the pinned
+  [oscal-metaschema-docbook](https://github.com/dmblack/oscal-metaschema-docbook) mapping file for the document's model.
+  It validates the input against the NIST JSON Schema and writes DocBook 5.0 with a draft binding map (`oscal-docbook-map/0`).
+  The map holds each `xml:id` and its JSON Pointer, how every populated value is accounted for, and reports of:
+  - open mapping clashes applied provisionally;
+  - name fields not yet decided;
+  - references with no target in the document.
+
+  A document that reaches an open clash without a provisional treatment is refused. So is an internal link that names
+  no object, or a parameter insert, which no mapping rule covers yet.
+  Run `npm run transpile -- <input.json> <output.xml> <output.map.json>`.
 - The extracted OSCAL Ops adapter retained under [`experimental/ops-adapter`](experimental/ops-adapter/ORIGIN.md)
   for review and selective reuse. Its tests pass, but its policy-driven, sometimes lossy behavior
   does **not** satisfy the new library contract.
