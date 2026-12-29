@@ -304,14 +304,45 @@ class State {
   inline(part, raw, pointer, ancestors) {
     // A field's own constraints have the field definition as their context.
     const scope = part.definition ? [...ancestors, part.definition] : ancestors
+    const missed = []
     for (const reference of part.references ?? []) {
+      if (reference.identity) return this.identityReference(reference, part, raw, pointer, missed)
       if (reference.context && !scope.includes(reference.context)) continue
       const target = this.resolve(reference.index, raw)
       if (target) return this.referenceTo(target, part.datatype, raw, pointer)
-      this.unresolved.push({ pointer, index: reference.index, value: String(raw) })
+      missed.push({ pointer, index: reference.index, value: String(raw) })
     }
+    this.unresolved.push(...missed)
     this.account(pointer, 'printed')
     return this.valueNodes(part.value, part.datatype, raw, pointer)
+  }
+
+  /**
+   * A reference by machine-oriented identity (the mapping's general.uuid-reference): the object in this document whose
+   * own uuid the value is, or, for a `#` fragment, follows the `#`. With no such object, as in a plan that leverages
+   * another, the authored value prints unlinked and is reported as unresolved. A value of another form is not a
+   * reference, and prints as its value element.
+   * @param {{identity: string, fragment?: string, rule: string}} reference - The mapping's reference.
+   * @param {{datatype: string, value: object}} part - Mapping flag or field member.
+   * @param {unknown} raw - The authored value.
+   * @param {string} pointer - Its pointer.
+   * @param {object[]} missed - Index references tried before this one that found no target, reported only if this
+   *   one finds none either.
+   * @returns {object[]} Inline nodes.
+   */
+  identityReference(reference, part, raw, pointer, missed) {
+    const literal = String(raw)
+    if (reference.fragment && !literal.startsWith(reference.fragment)) {
+      this.unresolved.push(...missed)
+      this.account(pointer, 'printed')
+      return this.valueNodes(part.value, part.datatype, raw, pointer)
+    }
+    const key = reference.fragment ? literal.slice(reference.fragment.length) : literal
+    const target = this.byUuid.get(key)
+    if (target) return this.referenceTo(this.targetAt(target), part.datatype, raw, pointer)
+    this.unresolved.push(...missed, { pointer, identity: reference.identity, value: literal, rule: reference.rule })
+    this.account(pointer, 'printed')
+    return [element('phrase', { role: part.datatype }, [text(literal)])]
   }
 
   /**
@@ -403,10 +434,21 @@ class State {
     const insert = (found) => { throw new TranspileError('links.resolve-or-fail', `Insert ${found.type} ${found.idRef} has no mapping rule yet`, { pointer }) }
     const nodes = renderMarkup(markdown, { datatype, pointer, insert })
     const visit = (list) => {
-      for (const node of list) {
+      for (let i = 0; i < list.length; i++) {
+        const node = list[i]
         if (node.type !== 'element') continue
         const href = node.attributes['xlink:href']
-        if (node.name === 'link' && href?.startsWith('#')) { delete node.attributes['xlink:href']; node.attributes.linkend = this.uuidTarget(href, pointer) }
+        if (node.name === 'link' && href?.startsWith('#')) {
+          if (this.byUuid.has(href.slice(1))) { delete node.attributes['xlink:href']; node.attributes.linkend = this.uuidTarget(href, pointer) }
+          else {
+            // links.resolve-or-fail: a target outside this document keeps the authored link text, unlinked, and is reported.
+            this.unresolved.push({ pointer, identity: 'uuid', value: href, rule: 'links.resolve-or-fail' })
+            const kept = node.children.length ? node.children : [text(href)]
+            list.splice(i, 1, ...kept)
+            i--
+            continue
+          }
+        }
         visit(node.children)
       }
     }

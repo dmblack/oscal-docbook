@@ -2,7 +2,7 @@
 
 # oscal-docbook business rules
 
-Register version 5, 2026-12-27. Generated from [rules/business-rules.json](../rules/business-rules.json) by
+Register version 6, 2026-12-28. Generated from [rules/business-rules.json](../rules/business-rules.json) by
 [scripts/render-business-rules.mjs](../scripts/render-business-rules.mjs); edit the register, not this file.
 
 Each rule is one recorded decision, after the business rules decision points of DEF(AUST)IPS-5630
@@ -90,7 +90,7 @@ Decided: 65. Proposed: 0. Open: 1. Deferred: 1.
 | [identity.composition](#identitycomposition) | Composition declares whole documents, components and authored bindings | Library decisions | oscal-docbook | Decided |
 | [identity.durable](#identitydurable) | Durable editing identity belongs to the consumer | Delegated decisions | consumer | Decided |
 | [identity.unprinted-reported](#identityunprinted-reported) | The consumer reports mapped elements that did not print | Delegated decisions | consumer | Decided |
-| [links.resolve-or-fail](#linksresolve-or-fail) | Internal links resolve or fail | Library decisions | oscal-docbook | Decided |
+| [links.resolve-or-fail](#linksresolve-or-fail) | Internal links resolve, or print as authored and are reported | Library decisions | oscal-docbook | Decided |
 | [markings.declared-classification](#markingsdeclared-classification) | Declared classifications reach DocBook as security names | Library decisions | oscal-docbook | Decided |
 | [markings.handling-from-request](#markingshandling-from-request) | Handling markings come from the publication request | Delegated decisions | caller | Decided |
 | [markings.scheme-module](#markingsscheme-module) | A portable module applies the marking scheme | Delegated decisions | marking scheme | Decided |
@@ -675,9 +675,9 @@ Decided: 65. Proposed: 0. Open: 1. Deferred: 1.
 
 ### mapping.reference-text
 
-**A reference to an untitled object holds its authored value.** A value that a NIST index-has-key constraint checks becomes an xref with no text of its own when the indexed object prints titled, as a section or a biblioentry, which DocBook processing names. When the object prints untitled, as a varlistentry or a segmented-list item, DocBook XSL would generate only the formal name that every object of that kind shares, or no text at all, so the reference is a link with a linkend whose text is the authored value. An olink into another document follows the same rule.
+**A reference to an untitled object holds its authored value.** A value that a NIST index-has-key constraint checks, or a uuid that names an object in the document by its own uuid (the mapping's general.uuid-reference, including a \# link), becomes an xref with no text of its own when the object prints titled, as a section or a biblioentry, which DocBook processing names. When the object prints untitled, as a varlistentry or a segmented-list item, DocBook XSL would generate only the formal name that every object of that kind shares, or no text at all, so the reference is a link with a linkend whose text is the authored value. An olink into another document follows the same rule.
 
-- **Layer:** Library decisions. **Owner:** oscal-docbook. **Status:** Decided 2026-12-27.
+- **Layer:** Library decisions. **Owner:** oscal-docbook. **Status:** Decided 2026-12-28.
 - **Basis:**
   - Project decision, Owner review, 27 December 2026: the findings of the rendered preview of the native mapping belong in the library (decision)
   - DocBook 5.0 RELAX NG schema, vendor/docbook/5.0/docbook.rng, element documentation of xref (standard): “A cross reference to another part of the document” (quote checked 2026-12-27)
@@ -685,7 +685,12 @@ Decided: 65. Proposed: 0. Open: 1. Deferred: 1.
   - DocBook XSL 1.79.2 fo/xref.xsl, Line 745: an xref to a varlistentry takes the text of its first term. Line 293: an xref to an element without a template, such as seglistitem, prints ??? and warns (evidence)
   - Rendered preview of the native mapping, 27 December 2026, An organisation-wide SSP: the provided-uuid of each responsibility, an xref to an untitled provided, printed as Provided Control Implementation (evidence)
   - Project decision, docs/mapping.md, References to other documents (register version 5): an olink to an untitled target holds the authored value (decision)
-- **Not yet enforced:** Production mapping tests for references to titled and untitled objects, within one document and through olinks.
+  - Historical register version 5, Prior statement, revised in register version 6: A value that a NIST index-has-key constraint checks becomes an xref with no text of its own when the indexed object prints titled, as a section or a biblioentry, which DocBook processing names. When the object prints untitled, as a varlistentry or a segmented-list item, DocBook XSL would generate only the formal name that every object of that kind shares, or no text at all, so the reference is a link with a linkend whose text is the authored value. An olink into another document follows the same rule. (decision)
+  - NIST OSCAL, Identifier Use and UUIDs, https://pages.nist.gov/OSCAL/learn/concepts/identifier-use/ (standard): “Machine-oriented identifiers provide a persistent identity for an entity within the OSCAL models, which can be used in other locations within related OSCAL models to reference the associated entity.” (quote checked 2026-12-28)
+- **Enforced by:**
+  - [test/transpile.test.mjs](../test/transpile.test.mjs): NIST ifa\_ssp-example: values NIST checks against an index are references; others are reported
+  - [test/transpile.test.mjs](../test/transpile.test.mjs): NIST ssp-example without its resource remarks: references by uuid name their targets; missing targets print as authored
+- **Still to enforce:** References through olinks.
 - **See:** [docs/mapping.md\#references](mapping.md#references)
 
 ## Identity
@@ -809,15 +814,21 @@ Decided: 65. Proposed: 0. Open: 1. Deferred: 1.
 
 ### links.resolve-or-fail
 
-**Internal links resolve or fail.** A \# link or parameter insert resolves through the scoped OSCAL identifier index to an explicit destination binding and an existing printed destination or documented carrier. The insert token retains its own binding. An explicitly declared outbound component reference can remain unresolved until the composition boundary; missing or ambiguous targets fail at that boundary, and final assembled output has none. Carried destinations do not authorize invented source targets, silent link removal or upstream repairs.
+**Internal links resolve, or print as authored and are reported.** A \# link, a reference by uuid or a parameter insert resolves through the scoped OSCAL identifier index, or the document's own uuids, to an explicit destination binding and an existing printed destination or documented carrier. The insert token retains its own binding. When the document holds no destination, as when a plan that leverages another refers to the leveraged plan's objects, the authored value prints unlinked, a markup link keeps its own text unlinked, and the reference is reported as unresolved in the binding map. An ambiguous destination still fails. Carried destinations do not authorize invented source targets, silent link removal or upstream repairs.
 
-- **Layer:** Library decisions. **Owner:** oscal-docbook. **Status:** Decided 2026-12-09.
+- **Layer:** Library decisions. **Owner:** oscal-docbook. **Status:** Decided 2026-12-28.
 - **Basis:**
+  - Project decision, Owner review, 28 December 2026: references label from their own text, then by cross-reference, then print as authored, unlinked and reported (oscal-metaschema-docbook docs/consumption-review.md, References) (decision)
   - Project decision, Sheetfed review and contract-first revision accepted 9 December 2026; docs/editor-bindings.md, Contract status (decision)
   - Historical register version 2, Prior contract statement, revised in register version 3: A \# link or parameter insert resolves through the index of OSCAL identifiers to the owning element. A missing or ambiguous target fails transpilation. (decision)
   - OSCAL Ops docs/sheetfed-mvp.md (commit 5c76cdf), Source preparation and native output (lesson): “missing, hidden or ambiguous destinations remain explicit failures” (quote checked 2026-12-09)
   - Project decision, docs/contract.md, Responsibilities (decision)
-- **Not yet enforced:** Production link and carrier tests, including the SP 800-53 rev5 SA-24 missing target and cross-component links. Existing failures remain failures unless a separately documented future source-handling contract is agreed.
+  - Historical register version 5, Prior statement, revised in register version 6: A \# link or parameter insert resolves through the scoped OSCAL identifier index to an explicit destination binding and an existing printed destination or documented carrier. The insert token retains its own binding. An explicitly declared outbound component reference can remain unresolved until the composition boundary; missing or ambiguous targets fail at that boundary, and final assembled output has none. Carried destinations do not authorize invented source targets, silent link removal or upstream repairs. (decision)
+  - NIST oscal-content v1.6.0 examples/ssp/json/oscal\_leveraging-example\_ssp.json, inherited/@provided-uuid and two satisfied/@responsibility-uuid name objects that exist only in oscal\_leveraged-example\_ssp.json (evidence)
+- **Enforced by:**
+  - [test/transpile.test.mjs](../test/transpile.test.mjs): NIST ssp-example without its resource remarks: references by uuid name their targets; missing targets print as authored
+  - [test/transpile.test.mjs](../test/transpile.test.mjs): a markup link to a uuid outside the document keeps its text, unlinked, and is reported
+- **Still to enforce:** The SP 800-53 rev5 SA-24 missing target, parameter inserts and cross-component links.
 - **See:** [docs/contract.md\#responsibilities](contract.md#responsibilities)
 
 ## Markings

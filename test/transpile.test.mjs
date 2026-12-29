@@ -106,15 +106,22 @@ test('NIST ifa_ssp-example becomes a valid DocBook article with every value acco
 test('NIST ifa_ssp-example: values NIST checks against an index are references; others are reported', () => {
   const { xml, map } = run(example('ifa_ssp-example.json'))
   assert.match(xml, /<xref linkend="oscal-role-owner"\/>/u)
-  assert.equal(Object.values(map.accounting).filter((how) => how === 'reference').length, 10)
-  // NIST's index of organization parties is conditional, so it has no anchor and the value prints as authored.
-  assert.deepEqual([...new Set(map.unresolved.map((ref) => ref.index))], ['index-metadata-party-organizations-uuid'])
+  assert.equal(Object.values(map.accounting).filter((how) => how === 'reference').length, 20)
+  // NIST's index of organization parties is conditional, so it finds no target; the uuid then refers by identity
+  // (general.uuid-reference), and nothing is left unresolved.
+  assert.equal(map.accounting['/system-security-plan/metadata/parties/0/member-of-organizations/0'], 'reference')
+  assert.deepEqual(map.unresolved, [])
+  // A component reference, which NIST checks with no index, names the component's section.
+  assert.equal(map.accounting['/system-security-plan/system-implementation/inventory-items/0/implemented-components/0/component-uuid'], 'reference')
+  assert.doesNotMatch(xml, /<phrase role="uuid">/u)
 })
 
 test('NIST ifa_ssp-example: open clashes are applied provisionally or reported as undecided', () => {
   const { map } = run(example('ifa_ssp-example.json'))
   const used = new Set(map.provisional.map((use) => use.clash))
-  for (const clash of ['order:oscal-metadata:assembly:metadata', 'order:oscal-ssp:assembly:system-implementation'])
+  // Inventory items are entities NIST requires a uuid for, so they print as sections after the component sections and
+  // system-implementation needs no order treatment here.
+  for (const clash of ['order:oscal-metadata:assembly:metadata', 'order:oscal-ssp:assembly:system-characteristics'])
     assert.ok(used.has(clash), clash)
   // The system-user and authorized-privilege titles are decided name fields (review proposal name-fields-title).
   assert.ok(![...used].some((clash) => clash.startsWith('name-field:')), [...used].join(', '))
@@ -140,6 +147,36 @@ test('NIST ssp-example without its resource remarks converts, with the bibliogra
   assert.match(xml, /<biblioentry [^>]*><title xml:id="[^"]*--title">Enterprise Logging and Auditing System Security Plan<\/title>/u)
   assert.ok(used.has('placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type'))
   assert.match(xml, /<bibliomisc><phrase role="label">Media Type<\/phrase>: /u)
+})
+
+test('NIST ssp-example without its resource remarks: references by uuid name their targets; missing targets print as authored', () => {
+  const document = JSON.parse(example('ssp-example.json'))
+  for (const resource of document['system-security-plan']['back-matter'].resources) delete resource.remarks
+  const { xml, map } = run(JSON.stringify(document))
+  // A # link to a component, and a by-component's component-uuid: xrefs, whose text DocBook generates.
+  assert.match(xml, /--link-1--href"><xref linkend="oscal-795533ab-9427-4abe-820f-0b571bacfe6d"\/>/u)
+  assert.match(xml, /--component-uuid"><term>[^<]*<\/term><listitem><para><xref linkend="oscal-795533ab-9427-4abe-820f-0b571bacfe6d"\/>/u)
+  assert.doesNotMatch(xml, />#[0-9a-f-]{36}</u)
+  assert.deepEqual(map.unresolved, [])
+  // With the components gone, the same references print their authored values, unlinked, and are reported.
+  const pruned = structuredClone(document)
+  const plan = pruned['system-security-plan']
+  plan['system-implementation'].components = plan['system-implementation'].components.filter((c) => c.uuid !== '795533ab-9427-4abe-820f-0b571bacfe6d')
+  for (const c of plan['system-implementation'].components) delete c.links
+  const missing = run(JSON.stringify(pruned))
+  const reported = missing.map.unresolved.filter((ref) => ref.value === '795533ab-9427-4abe-820f-0b571bacfe6d')
+  assert.ok(reported.length > 0 && reported.every((ref) => ref.identity === 'uuid' && ref.rule === 'general.uuid-reference'))
+  assert.match(missing.xml, /<phrase role="uuid">795533ab-9427-4abe-820f-0b571bacfe6d<\/phrase>/u)
+})
+
+test('a markup link to a uuid outside the document keeps its text, unlinked, and is reported', () => {
+  const document = JSON.parse(example('ssp-example.json'))
+  for (const resource of document['system-security-plan']['back-matter'].resources) delete resource.remarks
+  const plan = document['system-security-plan']
+  plan['system-characteristics'].description = 'See [the leveraged plan](#11111111-0000-4000-9000-000000000001).'
+  const { xml, map } = run(JSON.stringify(document))
+  assert.match(xml, /See the leveraged plan\./u)
+  assert.deepEqual(map.unresolved, [{ pointer: '/system-security-plan/system-characteristics/description', identity: 'uuid', value: '#11111111-0000-4000-9000-000000000001', rule: 'links.resolve-or-fail' }])
 })
 
 test('NIST example-component-definition is refused: two statements share one uuid, which cannot be two xml:id values', () => {

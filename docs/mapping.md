@@ -75,6 +75,16 @@ generates for an `xref` depends on what the target prints as:
 An `olink` to another document follows the same rule ([references to other
 documents](#references-to-other-documents)).
 
+A reference that NIST checks with no index, or with a conditional index that finds no target, refers
+by identity: the mapping's `general.uuid-reference` gives it the object in this document whose own
+`uuid` it is, and for a `uri-reference` the uuid after a `#`. NIST defines machine-oriented
+identifiers as "a persistent identity for an entity within the OSCAL models, which can be used in
+other locations within related OSCAL models to reference the associated entity". The reference takes
+the rows above. When the document holds no object with that uuid, as when a plan that leverages
+another refers to the leveraged plan's objects, the authored value prints unlinked; a markup link
+keeps its own text, unlinked. Either is reported in the binding map's `unresolved` list
+(`links.resolve-or-fail`).
+
 ## By definition
 
 Where a specific OSCAL definition matches a specific DocBook element.

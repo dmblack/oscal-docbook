@@ -1,8 +1,8 @@
 {
   "$schema": "./business-rules.schema.json",
   "title": "oscal-docbook business rules",
-  "version": 5,
-  "date": "2026-12-27",
+  "version": 6,
+  "date": "2026-12-28",
   "layers": {
     "standard": {
       "title": "Standards",
@@ -1577,11 +1577,11 @@
     {
       "id": "mapping.reference-text",
       "title": "A reference to an untitled object holds its authored value",
-      "statement": "A value that a NIST index-has-key constraint checks becomes an xref with no text of its own when the indexed object prints titled, as a section or a biblioentry, which DocBook processing names. When the object prints untitled, as a varlistentry or a segmented-list item, DocBook XSL would generate only the formal name that every object of that kind shares, or no text at all, so the reference is a link with a linkend whose text is the authored value. An olink into another document follows the same rule.",
+      "statement": "A value that a NIST index-has-key constraint checks, or a uuid that names an object in the document by its own uuid (the mapping's general.uuid-reference, including a # link), becomes an xref with no text of its own when the object prints titled, as a section or a biblioentry, which DocBook processing names. When the object prints untitled, as a varlistentry or a segmented-list item, DocBook XSL would generate only the formal name that every object of that kind shares, or no text at all, so the reference is a link with a linkend whose text is the authored value. An olink into another document follows the same rule.",
       "layer": "library",
       "owner": "oscal-docbook",
       "status": "decided",
-      "decided": "2026-12-27",
+      "decided": "2026-12-28",
       "basis": [
         {
           "kind": "decision",
@@ -1616,11 +1616,32 @@
           "kind": "decision",
           "source": "Project decision",
           "locator": "docs/mapping.md, References to other documents (register version 5): an olink to an untitled target holds the authored value"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 5",
+          "locator": "Prior statement, revised in register version 6: A value that a NIST index-has-key constraint checks becomes an xref with no text of its own when the indexed object prints titled, as a section or a biblioentry, which DocBook processing names. When the object prints untitled, as a varlistentry or a segmented-list item, DocBook XSL would generate only the formal name that every object of that kind shares, or no text at all, so the reference is a link with a linkend whose text is the authored value. An olink into another document follows the same rule."
+        },
+        {
+          "kind": "standard",
+          "source": "NIST OSCAL, Identifier Use and UUIDs",
+          "locator": "https://pages.nist.gov/OSCAL/learn/concepts/identifier-use/",
+          "quote": "Machine-oriented identifiers provide a persistent identity for an entity within the OSCAL models, which can be used in other locations within related OSCAL models to reference the associated entity.",
+          "verified": "2026-12-28"
         }
       ],
       "enforcement": {
-        "tests": [],
-        "pending": "Production mapping tests for references to titled and untitled objects, within one document and through olinks."
+        "tests": [
+          {
+            "file": "test/transpile.test.mjs",
+            "name": "NIST ifa_ssp-example: values NIST checks against an index are references; others are reported"
+          },
+          {
+            "file": "test/transpile.test.mjs",
+            "name": "NIST ssp-example without its resource remarks: references by uuid name their targets; missing targets print as authored"
+          }
+        ],
+        "pending": "References through olinks."
       },
       "docs": "docs/mapping.md#references"
     },
@@ -1924,13 +1945,18 @@
     },
     {
       "id": "links.resolve-or-fail",
-      "title": "Internal links resolve or fail",
-      "statement": "A # link or parameter insert resolves through the scoped OSCAL identifier index to an explicit destination binding and an existing printed destination or documented carrier. The insert token retains its own binding. An explicitly declared outbound component reference can remain unresolved until the composition boundary; missing or ambiguous targets fail at that boundary, and final assembled output has none. Carried destinations do not authorize invented source targets, silent link removal or upstream repairs.",
+      "title": "Internal links resolve, or print as authored and are reported",
+      "statement": "A # link, a reference by uuid or a parameter insert resolves through the scoped OSCAL identifier index, or the document's own uuids, to an explicit destination binding and an existing printed destination or documented carrier. The insert token retains its own binding. When the document holds no destination, as when a plan that leverages another refers to the leveraged plan's objects, the authored value prints unlinked, a markup link keeps its own text unlinked, and the reference is reported as unresolved in the binding map. An ambiguous destination still fails. Carried destinations do not authorize invented source targets, silent link removal or upstream repairs.",
       "layer": "library",
       "owner": "oscal-docbook",
       "status": "decided",
-      "decided": "2026-12-09",
+      "decided": "2026-12-28",
       "basis": [
+        {
+          "kind": "decision",
+          "source": "Project decision",
+          "locator": "Owner review, 28 December 2026: references label from their own text, then by cross-reference, then print as authored, unlinked and reported (oscal-metaschema-docbook docs/consumption-review.md, References)"
+        },
         {
           "kind": "decision",
           "source": "Project decision",
@@ -1952,11 +1978,30 @@
           "kind": "decision",
           "source": "Project decision",
           "locator": "docs/contract.md, Responsibilities"
+        },
+        {
+          "kind": "decision",
+          "source": "Historical register version 5",
+          "locator": "Prior statement, revised in register version 6: A # link or parameter insert resolves through the scoped OSCAL identifier index to an explicit destination binding and an existing printed destination or documented carrier. The insert token retains its own binding. An explicitly declared outbound component reference can remain unresolved until the composition boundary; missing or ambiguous targets fail at that boundary, and final assembled output has none. Carried destinations do not authorize invented source targets, silent link removal or upstream repairs."
+        },
+        {
+          "kind": "evidence",
+          "source": "NIST oscal-content v1.6.0 examples/ssp/json/oscal_leveraging-example_ssp.json",
+          "locator": "inherited/@provided-uuid and two satisfied/@responsibility-uuid name objects that exist only in oscal_leveraged-example_ssp.json"
         }
       ],
       "enforcement": {
-        "tests": [],
-        "pending": "Production link and carrier tests, including the SP 800-53 rev5 SA-24 missing target and cross-component links. Existing failures remain failures unless a separately documented future source-handling contract is agreed."
+        "tests": [
+          {
+            "file": "test/transpile.test.mjs",
+            "name": "NIST ssp-example without its resource remarks: references by uuid name their targets; missing targets print as authored"
+          },
+          {
+            "file": "test/transpile.test.mjs",
+            "name": "a markup link to a uuid outside the document keeps its text, unlinked, and is reported"
+          }
+        ],
+        "pending": "The SP 800-53 rev5 SA-24 missing target, parameter inserts and cross-component links."
       },
       "docs": "docs/contract.md#responsibilities"
     },
