@@ -84,6 +84,8 @@ or other models/releases are supported. See the [implementation audit](docs/curr
 ## Development
 
 Use the Node version in [`.node-version`](.node-version) and the checked-in npm lockfile.
+[Tested environments](docs/tested-environments.md) records what a clean Ubuntu 24.04 system
+needed, and what was observed there.
 
 ```sh
 # @description Install the exact dependency graph without lifecycle scripts, then verify the foundation.
